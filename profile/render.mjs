@@ -583,8 +583,35 @@ async function renderStreakCard(githubData, theme) {
       0%, 100% { opacity: 1; }
       50% { opacity: 0.55; }
     }
+    @keyframes dinoMove {
+      0% { transform: translate(44px, 226px); }
+      48% { transform: translate(760px, 226px); }
+      50% { transform: translate(760px, 226px); }
+      98% { transform: translate(44px, 226px); }
+      100% { transform: translate(44px, 226px); }
+    }
+    @keyframes dinoFlip {
+      0% { transform: scaleX(1); }
+      49% { transform: scaleX(-1); }
+      99% { transform: scaleX(1); }
+      100% { transform: scaleX(1); }
+    }
+    @keyframes dinoBounce {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+    @keyframes legFrameA {
+      0%, 49.9% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    @keyframes legFrameB {
+      0%, 49.9% { opacity: 0; }
+      50%, 100% { opacity: 1; }
+    }
     @media (prefers-reduced-motion: reduce) {
-      .streak-sq { animation: none !important; }
+      .streak-sq, .dino-x, .dino-flip, .dino-bounce, .dino-legs-a, .dino-legs-b { animation: none !important; }
+      .dino-x { transform: translate(44px, 226px) !important; }
+      .dino-legs-b { opacity: 0 !important; }
     }
   `;
 
@@ -601,6 +628,63 @@ async function renderStreakCard(githubData, theme) {
       calSvg += `<rect${anim} x="${x}" y="${y}" width="${sq}" height="${sq}" rx="2.5" fill="${fill}"/>`;
     });
   });
+
+  // Pixel Dino (10 cols x 12 rows, rows 0..9 upper body, rows 10..11 animated legs)
+  const dinoRowsUpper = [
+    '.....#####',
+    '.....#E###',
+    '.....#####',
+    '.....###..',
+    '#....####.',
+    '#...#####.',
+    '##.##YY##.',
+    '####YYY#..',
+    '.#######..',
+    '..#####...',
+  ];
+  const dCell = 6;
+  const dSq = 5;
+  const dinoBodyColor = theme.mode === 'light' ? '#171717' : '#F5F5F5';
+  const dinoBellyColor = theme.mode === 'light' ? '#737373' : '#8C8C8C';
+  const dinoEyeColor = theme.card;
+
+  const drawDinoPixels = (rows, rowOffset = 0) => {
+    let out = '';
+    rows.forEach((rowStr, rIdx) => {
+      for (let c = 0; c < rowStr.length; c++) {
+        const ch = rowStr[c];
+        if (ch === '.') continue;
+        const fill = ch === 'E' ? dinoEyeColor : ch === 'Y' ? dinoBellyColor : dinoBodyColor;
+        const x = c * dCell;
+        const y = (rIdx + rowOffset) * dCell;
+        out += `<rect x="${x}" y="${y}" width="${dSq}" height="${dSq}" rx="1" fill="${fill}"/>`;
+      }
+    });
+    return out;
+  };
+
+  const dinoUpperSvg = drawDinoPixels(dinoRowsUpper, 0);
+  const dinoLegsASvg = drawDinoPixels(['..##.##...', '..#.......'], 10);
+  const dinoLegsBSvg = drawDinoPixels(['..##.##...', '......#...'], 10);
+
+  let groundSvg = '';
+  for (let gx = graphX; gx <= 812; gx += 12) {
+    const shade = ((gx / 12) % 3 === 0) ? theme.squares[2] : theme.squares[1];
+    groundSvg += `<rect x="${gx}" y="300" width="6" height="4" rx="1" fill="${shade}" opacity="0.55"/>`;
+  }
+
+  const dinoSvg = `
+    ${groundSvg}
+    <g class="dino-x" style="transform:translate(44px,226px);animation:dinoMove 12s linear infinite">
+      <g class="dino-flip" style="transform-origin:30px 36px;animation:dinoFlip 12s steps(1,end) infinite">
+        <g class="dino-bounce" style="animation:dinoBounce 0.34s steps(1,end) infinite">
+          ${dinoUpperSvg}
+          <g class="dino-legs-a" style="opacity:1;animation:legFrameA 0.34s steps(1,end) infinite">${dinoLegsASvg}</g>
+          <g class="dino-legs-b" style="opacity:0;animation:legFrameB 0.34s steps(1,end) infinite">${dinoLegsBSvg}</g>
+        </g>
+      </g>
+    </g>
+  `;
 
   const statX = 856;
   const statsSvg = `
@@ -622,6 +706,7 @@ async function renderStreakCard(githubData, theme) {
     <text x="44" y="46" font-size="16" font-weight="700" class="text-sec">CONTRIBUTION STREAK</text>
     ${githubData.isSample ? sampleBadge(theme, width - 136, 26) : ''}
     ${calSvg}
+    ${dinoSvg}
     ${statsSvg}
   `;
 
