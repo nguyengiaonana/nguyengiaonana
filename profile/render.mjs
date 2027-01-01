@@ -685,41 +685,45 @@ async function renderFooterCard(theme) {
   });
 }
 
-function pictureTag(name, alt, widthAttr) {
+function pictureTag(name, alt, widthAttr, hashes) {
+  const darkHash = hashes.get(`${name}-dark.svg`) || '';
+  const lightHash = hashes.get(`${name}-light.svg`) || '';
+  const darkQ = darkHash ? `?v=${darkHash}` : '';
+  const lightQ = lightHash ? `?v=${lightHash}` : '';
   return `<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/${name}-dark.svg" />
-  <source media="(prefers-color-scheme: light)" srcset="profile/cards/${name}-light.svg" />
-  <img alt="${escapeXml(alt)}" src="profile/cards/${name}-light.svg" width="${widthAttr}" />
+  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/${name}-dark.svg${darkQ}" />
+  <source media="(prefers-color-scheme: light)" srcset="profile/cards/${name}-light.svg${lightQ}" />
+  <img alt="${escapeXml(alt)}" src="profile/cards/${name}-light.svg${lightQ}" width="${widthAttr}" />
 </picture>`;
 }
 
-function buildReadme(config) {
+function buildReadme(config, hashes) {
   const projects = (config.projects || []).slice(0, 4);
   const links = config.links || [];
   const linkWidth = links.length >= 5 ? '19%' : '23%';
 
   const projectLinks = projects.map(
-    (p, i) => `<a href="${escapeXml(p.url)}">${pictureTag(`project-${i}`, `${p.name} — ${p.description}`, '49%')}</a>`
+    (p, i) => `<a href="${escapeXml(p.url)}">${pictureTag(`project-${i}`, `${p.name} — ${p.description}`, '49%', hashes)}</a>`
   );
 
   const linkButtons = links.map(
-    (l, i) => `<a href="${escapeXml(l.url)}">${pictureTag(`link-${i}`, `${l.label}: ${l.handle}`, linkWidth)}</a>`
+    (l, i) => `<a href="${escapeXml(l.url)}">${pictureTag(`link-${i}`, `${l.label}: ${l.handle}`, linkWidth, hashes)}</a>`
   );
 
   return `<div align="center">
 
-${pictureTag('header', `${config.shortName} — ${config.role}`, '100%')}
+${pictureTag('header', `${config.shortName} — ${config.role}`, '100%', hashes)}
 
-${pictureTag('about', 'About — git log', '100%')}
+${pictureTag('about', 'About — git log', '100%', hashes)}
 
-${pictureTag('stack', 'Tech Stack', '100%')}
+${pictureTag('stack', 'Tech Stack', '100%', hashes)}
 
-${pictureTag('stats', 'GitHub Stats', '49%')}
-${pictureTag('languages', 'Languages', '49%')}
+${pictureTag('stats', 'GitHub Stats', '49%', hashes)}
+${pictureTag('languages', 'Languages', '49%', hashes)}
 
-${pictureTag('streak', 'Contribution Streak', '100%')}
+${pictureTag('streak', 'Contribution Streak', '100%', hashes)}
 
-${pictureTag('projects-heading', 'Featured Projects', '100%')}
+${pictureTag('projects-heading', 'Featured Projects', '100%', hashes)}
 
 ${projectLinks[0] || ''}
 ${projectLinks[1] || ''}
@@ -729,7 +733,7 @@ ${projectLinks[3] || ''}
 
 ${linkButtons.join('\n')}
 
-${pictureTag('footer', 'git push origin main — Everything up-to-date', '100%')}
+${pictureTag('footer', 'git push origin main — Everything up-to-date', '100%', hashes)}
 
 </div>
 `;
@@ -760,10 +764,13 @@ async function main() {
     }
   }
 
+  const hashes = new Map();
   const writePair = async (baseName, renderFn) => {
     for (const mode of ['light', 'dark']) {
+      const fileName = `${baseName}-${mode}.svg`;
       const svg = await renderFn(THEMES[mode]);
-      await fs.writeFile(path.join(cardsDir, `${baseName}-${mode}.svg`), svg, 'utf8');
+      hashes.set(fileName, deterministicHash(svg));
+      await fs.writeFile(path.join(cardsDir, fileName), svg, 'utf8');
     }
   };
 
@@ -787,7 +794,7 @@ async function main() {
 
   await writePair('footer', (t) => renderFooterCard(t));
 
-  const readme = buildReadme(config);
+  const readme = buildReadme(config, hashes);
   await fs.writeFile(path.join(rootDir, 'README.md'), readme, 'utf8');
   console.log('Rendered all SVG cards into profile/cards/ and updated README.md.');
 }
