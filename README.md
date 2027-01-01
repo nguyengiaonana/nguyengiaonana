@@ -13,9 +13,9 @@
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/stack-dark.svg?v=bf54d3a" />
-  <source media="(prefers-color-scheme: light)" srcset="profile/cards/stack-light.svg?v=d817396" />
-  <img alt="Tech Stack" src="profile/cards/stack-light.svg?v=d817396" width="100%" />
+  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/stack-dark.svg?v=06e7952" />
+  <source media="(prefers-color-scheme: light)" srcset="profile/cards/stack-light.svg?v=0667d3f" />
+  <img alt="Tech Stack" src="profile/cards/stack-light.svg?v=0667d3f" width="100%" />
 </picture>
 
 <picture>
@@ -30,9 +30,9 @@
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-dark.svg?v=0f8137b" />
-  <source media="(prefers-color-scheme: light)" srcset="profile/cards/streak-light.svg?v=49084d0" />
-  <img alt="Contribution Streak" src="profile/cards/streak-light.svg?v=49084d0" width="100%" />
+  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-dark.svg?v=1c29be9" />
+  <source media="(prefers-color-scheme: light)" srcset="profile/cards/streak-light.svg?v=1c35318" />
+  <img alt="Contribution Streak" src="profile/cards/streak-light.svg?v=1c35318" width="100%" />
 </picture>
 
 <picture>

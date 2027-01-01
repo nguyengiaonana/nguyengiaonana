@@ -285,6 +285,16 @@ async function renderStackCard(config, theme) {
   const textPool = `TECH STACK${stack.join('')}`;
   const fontCss = await buildSubsetFontCss(textPool);
 
+  const extraCss = `
+    @keyframes stackGlow {
+      0%, 60%, 100% { stroke-opacity: 0; fill-opacity: 0; }
+      20% { stroke-opacity: 0.9; fill-opacity: 0.08; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .stack-hi { animation: none !important; stroke-opacity: 0 !important; fill-opacity: 0 !important; }
+    }
+  `;
+
   const padX = 48;
   const startY = 74;
   const cols = 8;
@@ -301,10 +311,12 @@ async function renderStackCard(config, theme) {
     const iconSize = 34;
     const iconX = x + (tileW - iconSize) / 2;
     const iconY = y + 20;
+    const delay = ((row + col) * 0.25).toFixed(2);
 
     tilesSvg += `
       <g>
         <rect x="${x}" y="${y}" width="${tileW}" height="${tileH}" rx="8" fill="${theme.squares[0]}" stroke="${theme.border}" stroke-width="1.2"/>
+        <rect class="stack-hi" x="${x}" y="${y}" width="${tileW}" height="${tileH}" rx="8" fill="${theme.accent}" fill-opacity="0" stroke="${theme.accent}" stroke-width="1.6" stroke-opacity="0" style="animation:stackGlow 4.5s ${delay}s ease-in-out infinite"/>
         ${renderIconSvg(tool, { x: iconX, y: iconY, size: iconSize, color: theme.text })}
         <text x="${x + tileW / 2}" y="${y + tileH - 18}" text-anchor="middle" font-size="12" font-weight="700" class="text-main">${escapeXml(tool)}</text>
       </g>
@@ -321,6 +333,7 @@ async function renderStackCard(config, theme) {
     height,
     theme,
     fontCss,
+    extraCss,
     body,
     title: 'Tech Stack',
   });
