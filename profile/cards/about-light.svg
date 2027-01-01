@@ -34,6 +34,14 @@
       font-family: 'JetBrains Mono', monospace;
     }
     
+    @keyframes headPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .head-dot { animation: none !important; }
+    }
+  
   </style>
   <rect class="card-bg" x="1" y="1" width="1278" height="308" rx="12" ry="12"/>
   
@@ -43,7 +51,7 @@
       stroke="#E0E0E0" stroke-width="3"/>
   
       <g>
-        <rect x="57" y="91" width="14" height="14" rx="3" fill="#171717" stroke="#FAFAFA" stroke-width="2"/>
+        <rect class="head-dot" style="animation:headPulse 2.8s ease-in-out infinite" x="57" y="91" width="14" height="14" rx="3" fill="#171717" stroke="#FAFAFA" stroke-width="2"/>
         <text x="90" y="103" font-size="15">
           <tspan fill="#171717" font-weight="700">acfab76</tspan><tspan fill="#171717" font-weight="700"> (HEAD -&gt; main)</tspan>
           <tspan class="text-main" font-weight="400">  feat: building animated SVG profile cards</tspan>

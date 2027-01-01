@@ -1,15 +1,15 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/header-dark.svg?v=36aa0ab" />
-  <source media="(prefers-color-scheme: light)" srcset="profile/cards/header-light.svg?v=229afd8" />
-  <img alt="0nana — Full stack developer who builds cinematic web experiences" src="profile/cards/header-light.svg?v=229afd8" width="100%" />
+  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/header-dark.svg?v=3f64a29" />
+  <source media="(prefers-color-scheme: light)" srcset="profile/cards/header-light.svg?v=bec98b4" />
+  <img alt="0nana — Full stack developer who builds cinematic web experiences" src="profile/cards/header-light.svg?v=bec98b4" width="100%" />
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/about-dark.svg?v=abf8c34" />
-  <source media="(prefers-color-scheme: light)" srcset="profile/cards/about-light.svg?v=e63944d" />
-  <img alt="About — git log" src="profile/cards/about-light.svg?v=e63944d" width="100%" />
+  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/about-dark.svg?v=0aa7225" />
+  <source media="(prefers-color-scheme: light)" srcset="profile/cards/about-light.svg?v=c56fc6a" />
+  <img alt="About — git log" src="profile/cards/about-light.svg?v=c56fc6a" width="100%" />
 </picture>
 
 <picture>
@@ -30,9 +30,9 @@
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-dark.svg?v=c8bfaf2" />
-  <source media="(prefers-color-scheme: light)" srcset="profile/cards/streak-light.svg?v=994007c" />
-  <img alt="Contribution Streak" src="profile/cards/streak-light.svg?v=994007c" width="100%" />
+  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-dark.svg?v=1c29be9" />
+  <source media="(prefers-color-scheme: light)" srcset="profile/cards/streak-light.svg?v=1c35318" />
+  <img alt="Contribution Streak" src="profile/cards/streak-light.svg?v=1c35318" width="100%" />
 </picture>
 
 <picture>
@@ -90,9 +90,9 @@
 </picture></a>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/footer-dark.svg?v=bd17438" />
-  <source media="(prefers-color-scheme: light)" srcset="profile/cards/footer-light.svg?v=acf978f" />
-  <img alt="git push origin main — Everything up-to-date" src="profile/cards/footer-light.svg?v=acf978f" width="100%" />
+  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/footer-dark.svg?v=ec00a1c" />
+  <source media="(prefers-color-scheme: light)" srcset="profile/cards/footer-light.svg?v=dd69f0d" />
+  <img alt="git push origin main — Everything up-to-date" src="profile/cards/footer-light.svg?v=dd69f0d" width="100%" />
 </picture>
 
 </div>

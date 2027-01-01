@@ -28,72 +28,48 @@ function seededLevel(r, c, max = 4) {
 
 async function extractPortraitGrid(photoRelPath) {
   const fullPath = path.resolve(rootDir, photoRelPath);
+  const size = 60;
   try {
     const { data, info } = await sharp(fullPath)
-      .resize(40, 40, { fit: 'cover', position: 'attention' })
+      .resize(size, size, { fit: 'cover', position: 'attention' })
       .grayscale()
+      .normalize()
+      .sharpen({ sigma: 0.8 })
       .raw()
       .toBuffer({ resolveWithObject: true });
 
-    const borderSamples = [];
-    for (let i = 0; i < 40; i++) {
-      borderSamples.push(data[i]);
-      borderSamples.push(data[39 * 40 + i]);
-      borderSamples.push(data[i * 40]);
-      borderSamples.push(data[i * 40 + 39]);
-    }
-    borderSamples.sort((a, b) => a - b);
-    const bgMedian = borderSamples[Math.floor(borderSamples.length / 2)];
-    const isLightBg = bgMedian > 205;
-    const isDarkBg = bgMedian < 40;
-
     let minFg = 255;
     let maxFg = 0;
-    const fgMask = new Uint8Array(info.width * info.height);
-
     for (let i = 0; i < info.width * info.height; i++) {
-      const lum = data[i];
-      const isBg =
-        (isLightBg && lum >= bgMedian - 18) ||
-        (isDarkBg && lum <= bgMedian + 18) ||
-        (!isLightBg && !isDarkBg && Math.abs(lum - bgMedian) <= 10);
-
-      if (!isBg) {
-        fgMask[i] = 1;
-        if (lum < minFg) minFg = lum;
-        if (lum > maxFg) maxFg = lum;
-      }
+      if (data[i] < minFg) minFg = data[i];
+      if (data[i] > maxFg) maxFg = data[i];
     }
 
     const span = Math.max(1, maxFg - minFg);
     const grid = [];
-    for (let r = 0; r < 40; r++) {
+    for (let r = 0; r < size; r++) {
       const row = [];
-      for (let c = 0; c < 40; c++) {
-        const idx = r * 40 + c;
-        if (!fgMask[idx]) {
-          row.push(-1);
-        } else {
-          const norm = (data[idx] - minFg) / span;
-          const shade = Math.min(6, Math.max(0, Math.round(norm * 6)));
-          row.push(shade);
-        }
+      for (let c = 0; c < size; c++) {
+        const idx = r * size + c;
+        const norm = (data[idx] - minFg) / span;
+        const shade = Math.min(6, Math.max(0, Math.round(norm * 6)));
+        row.push(shade);
       }
       grid.push(row);
     }
     return grid;
   } catch {
     const grid = [];
-    for (let r = 0; r < 40; r++) {
+    for (let r = 0; r < size; r++) {
       const row = [];
-      for (let c = 0; c < 40; c++) {
-        const dx = (c - 19.5) / 14;
-        const dy = (r - 17) / 15;
+      for (let c = 0; c < size; c++) {
+        const dx = (c - 29.5) / 20;
+        const dy = (r - 25) / 22;
         const inHead = dx * dx + dy * dy <= 1;
-        const sdx = (c - 19.5) / 20;
-        const sdy = (r - 40) / 14;
+        const sdx = (c - 29.5) / 28;
+        const sdy = (r - 58) / 20;
         const inShoulders = sdx * sdx + sdy * sdy <= 1;
-        row.push(inHead || inShoulders ? ((r + c) % 7) : -1);
+        row.push(inHead || inShoulders ? ((r + c) % 7) : 0);
       }
       grid.push(row);
     }
@@ -112,54 +88,87 @@ async function renderHeaderCard(config, portraitGrid, theme) {
   const textForSubset = `${shortName}${role}${location}${handleText}•`;
   const fontCss = await buildSubsetFontCss(textForSubset);
 
+  const pSizeGrid = portraitGrid.length;
   const pOriginX = 44;
   const pOriginY = 30;
-  const pCell = 9;
-  const pGap = 1.6;
-  const pSize = pCell - pGap;
+  const pCell = 360 / pSizeGrid;
+  const pGap = 0.8;
+  const pSq = +(pCell - pGap).toFixed(2);
 
   let portraitSvg = '';
-  for (let r = 0; r < 40; r++) {
-    for (let c = 0; c < 40; c++) {
+  for (let r = 0; r < pSizeGrid; r++) {
+    for (let c = 0; c < pSizeGrid; c++) {
       const shade = portraitGrid[r][c];
       const x = (pOriginX + c * pCell).toFixed(1);
       const y = (pOriginY + r * pCell).toFixed(1);
-
-      if (shade === -1) {
-        portraitSvg += `<rect x="${x}" y="${y}" width="${pSize}" height="${pSize}" rx="1.6" fill="${theme.squares[0]}" opacity="0.45"/>`;
-      } else {
-        const idx = theme.mode === 'light' ? 6 - shade : shade;
-        const fill = theme.portraitShades[idx];
-        portraitSvg += `<rect x="${x}" y="${y}" width="${pSize}" height="${pSize}" rx="1.6" fill="${fill}"/>`;
-      }
+      const idx = theme.mode === 'light' ? 6 - shade : shade;
+      const fill = theme.portraitShades[idx];
+      portraitSvg += `<rect x="${x}" y="${y}" width="${pSq}" height="${pSq}" rx="1" fill="${fill}"/>`;
     }
   }
 
-  const { grid: nameGrid, rows: gRows, cols: gCols } = textToPixelGrid(shortName, 2, 2);
+  // LED Billboard Marquee for shortName
+  const ledText = `${shortName}   `;
+  const { grid: textGrid, rows: tRows, cols: tCols } = textToPixelGrid(ledText, 0, 2);
   const gridOriginX = 452;
   const gridOriginY = 48;
-  const availW = 780;
-  const cell = Math.min(20, Math.floor(availW / gCols));
-  const sqSize = +(cell * 0.82).toFixed(1);
+  const boardCols = 39;
+  const boardRows = tRows; // 11 rows
+  const cell = 19.5;
+  const sqSize = 15.8;
+  const boardW = +(boardCols * cell).toFixed(1);
+  const boardH = +(boardRows * cell).toFixed(1);
+  const loopW = +(tCols * cell).toFixed(1);
 
-  let nameGridSvg = '';
-  for (let r = 0; r < gRows; r++) {
-    for (let c = 0; c < gCols; c++) {
+  // Static LED matrix background grid
+  let ledBgSvg = '';
+  for (let r = 0; r < boardRows; r++) {
+    for (let c = 0; c < boardCols; c++) {
       const x = (gridOriginX + c * cell).toFixed(1);
       const y = (gridOriginY + r * cell).toFixed(1);
-      const isName = nameGrid[r][c];
-      if (isName) {
-        nameGridSvg += `<rect x="${x}" y="${y}" width="${sqSize}" height="${sqSize}" rx="2.5" fill="${theme.accent}"/>`;
-      } else {
-        nameGridSvg += `<rect x="${x}" y="${y}" width="${sqSize}" height="${sqSize}" rx="2.5" fill="${theme.squares[0]}" opacity="0.5"/>`;
+      ledBgSvg += `<rect x="${x}" y="${y}" width="${sqSize}" height="${sqSize}" rx="2.5" fill="${theme.squares[0]}" opacity="0.55"/>`;
+    }
+  }
+
+  // Scrolling lit LED pixels (two copies for seamless loop)
+  let ledLitSvg = '';
+  for (let copy = 0; copy < 2; copy++) {
+    const offsetX = copy * loopW;
+    for (let r = 0; r < tRows; r++) {
+      for (let c = 0; c < tCols; c++) {
+        if (!textGrid[r][c]) continue;
+        const x = (gridOriginX + offsetX + c * cell).toFixed(1);
+        const y = (gridOriginY + r * cell).toFixed(1);
+        ledLitSvg += `<rect x="${x}" y="${y}" width="${sqSize}" height="${sqSize}" rx="2.5" fill="${theme.accent}"/>`;
       }
     }
   }
 
-  const infoY = gridOriginY + gRows * cell + 46;
+  const extraCss = `
+    @keyframes ledScroll {
+      0% { transform: translateX(0px); }
+      100% { transform: translateX(-${loopW}px); }
+    }
+    .led-track {
+      animation: ledScroll 9s linear infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .led-track { animation: none !important; }
+    }
+  `;
+
+  const infoY = gridOriginY + boardH + 46;
   const body = `
+    <defs>
+      <clipPath id="ledClip">
+        <rect x="${gridOriginX}" y="${gridOriginY}" width="${boardW}" height="${boardH}" rx="4"/>
+      </clipPath>
+    </defs>
     <g>${portraitSvg}</g>
-    <g>${nameGridSvg}</g>
+    <g>${ledBgSvg}</g>
+    <g clip-path="url(#ledClip)">
+      <g class="led-track">${ledLitSvg}</g>
+    </g>
     <g>
       <text x="${gridOriginX}" y="${infoY}" font-size="22" font-weight="700" class="text-main">${escapeXml(role)}</text>
       <text x="${gridOriginX}" y="${infoY + 38}" font-size="16" font-weight="400" class="text-sec">${escapeXml(location)}  •  ${escapeXml(handleText)}</text>
@@ -171,6 +180,7 @@ async function renderHeaderCard(config, portraitGrid, theme) {
     height,
     theme,
     fontCss,
+    extraCss,
     body,
     title: `${shortName} — ${role}`,
   });
@@ -203,16 +213,27 @@ async function renderAboutCard(config, theme) {
       stroke="${theme.border}" stroke-width="3"/>
   `;
 
+  const extraCss = `
+    @keyframes headPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .head-dot { animation: none !important; }
+    }
+  `;
+
   rows.forEach((row, i) => {
     const y = rowStartY + i * rowStep;
     const nodeColor = i === 0 ? theme.accent : theme.squares[2];
+    const dotClass = i === 0 ? ' class="head-dot" style="animation:headPulse 2.8s ease-in-out infinite"' : '';
     const headSvg = row.headTag
       ? `<tspan fill="${theme.accent}" font-weight="700">${escapeXml(row.headTag)}</tspan>`
       : '';
 
     commitsSvg += `
       <g>
-        <rect x="${lineX - 7}" y="${y - 7}" width="14" height="14" rx="3" fill="${nodeColor}" stroke="${theme.card}" stroke-width="2"/>
+        <rect${dotClass} x="${lineX - 7}" y="${y - 7}" width="14" height="14" rx="3" fill="${nodeColor}" stroke="${theme.card}" stroke-width="2"/>
         <text x="${lineX + 26}" y="${y + 5}" font-size="15">
           <tspan fill="${theme.accent}" font-weight="700">${row.hash}</tspan>${headSvg}
           <tspan class="text-main" font-weight="400">  ${escapeXml(row.message)}</tspan>
@@ -232,6 +253,7 @@ async function renderAboutCard(config, theme) {
     height,
     theme,
     fontCss,
+    extraCss,
     body,
     title: 'About — git log',
   });
@@ -500,6 +522,16 @@ async function renderStreakCard(githubData, theme) {
     ...weeks.flatMap((w) => (w.contributionDays || []).map((d) => d.contributionCount || 0))
   );
 
+  const extraCss = `
+    @keyframes calmPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .streak-sq { animation: none !important; }
+    }
+  `;
+
   let calSvg = '';
   weeks.forEach((week, wIdx) => {
     (week.contributionDays || []).forEach((day, dIdx) => {
@@ -507,8 +539,10 @@ async function renderStreakCard(githubData, theme) {
       const y = graphY + dIdx * cell;
       const count = day.contributionCount || 0;
       const level = count === 0 ? 0 : Math.min(4, Math.ceil((count / maxCount) * 4));
-      const fill = longest.dates.has(day.date) ? theme.accent : theme.squares[level];
-      calSvg += `<rect x="${x}" y="${y}" width="${sq}" height="${sq}" rx="2.5" fill="${fill}"/>`;
+      const isLongest = longest.dates.has(day.date);
+      const fill = isLongest ? theme.accent : theme.squares[level];
+      const anim = isLongest ? ` class="streak-sq" style="animation:calmPulse 3.5s ${(dIdx * 0.15).toFixed(2)}s ease-in-out infinite"` : '';
+      calSvg += `<rect${anim} x="${x}" y="${y}" width="${sq}" height="${sq}" rx="2.5" fill="${fill}"/>`;
     });
   });
 
@@ -540,6 +574,7 @@ async function renderStreakCard(githubData, theme) {
     height,
     theme,
     fontCss,
+    extraCss,
     body,
     title: 'Contribution Streak',
   });
@@ -661,6 +696,16 @@ async function renderFooterCard(theme) {
   const status = 'Everything up-to-date';
   const fontCss = await buildSubsetFontCss(`${cmd}${status}`);
 
+  const extraCss = `
+    @keyframes barWave {
+      0%, 100% { fill: var(--base-fill); }
+      50% { fill: ${theme.accent}; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .bar-sq { animation: none !important; }
+    }
+  `;
+
   const barCount = 28;
   const barX = 360;
   const barY = 44;
@@ -668,7 +713,8 @@ async function renderFooterCard(theme) {
   for (let i = 0; i < barCount; i++) {
     const x = barX + i * 20;
     const shade = theme.squares[Math.min(4, 1 + Math.floor((i / barCount) * 4))];
-    barSvg += `<rect x="${x}" y="${barY}" width="14" height="14" rx="3" fill="${shade}"/>`;
+    const delay = (i * 0.1).toFixed(2);
+    barSvg += `<rect class="bar-sq" x="${x}" y="${barY}" width="14" height="14" rx="3" fill="${shade}" style="--base-fill:${shade};animation:barWave 3.6s ${delay}s ease-in-out infinite"/>`;
   }
 
   const body = `
@@ -682,6 +728,7 @@ async function renderFooterCard(theme) {
     height,
     theme,
     fontCss,
+    extraCss,
     body,
     title: 'git push origin main — Everything up-to-date',
   });
