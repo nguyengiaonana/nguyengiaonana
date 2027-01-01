@@ -483,9 +483,11 @@ async function renderStreakCard(githubData, theme) {
   const total = githubData.calendar?.totalContributions || 0;
   const { longest, current } = computeStreaks(weeks);
 
+  const curUnit = current.count === 1 ? 'day' : 'days';
+  const longUnit = longest.count === 1 ? 'day' : 'days';
   const longestDatesText = longest.count ? `${longest.start} -> ${longest.end}` : 'No streak yet';
   const currentDatesText = current.count ? `${current.start} -> ${current.end}` : 'No active streak';
-  const textPool = `CONTRIBUTION STREAKTOTAL CONTRIBUTIONSURRENT STREAKLONGEST STREAK${total}${current.count} days${longest.count} days${longestDatesText}${currentDatesText}${githubData.isSample ? 'Sample data' : ''}`;
+  const textPool = `CONTRIBUTION STREAKTOTAL CONTRIBUTIONSURRENT STREAKLONGEST STREAK${total}${current.count} ${curUnit}${longest.count} ${longUnit}${longestDatesText}${currentDatesText}${githubData.isSample ? 'Sample data' : ''}`;
   const fontCss = await buildSubsetFontCss(textPool);
 
   const graphX = 44;
@@ -517,11 +519,11 @@ async function renderStreakCard(githubData, theme) {
       <text x="0" y="34" font-size="30" font-weight="700" class="text-main">${total}</text>
 
       <text x="0" y="84" font-size="13" font-weight="700" class="text-sec">CURRENT STREAK</text>
-      <text x="0" y="114" font-size="24" font-weight="700" fill="${theme.accent}">${current.count} days</text>
+      <text x="0" y="114" font-size="24" font-weight="700" fill="${theme.accent}">${current.count} ${curUnit}</text>
       <text x="0" y="136" font-size="12" class="text-sec">${escapeXml(currentDatesText)}</text>
 
       <text x="0" y="182" font-size="13" font-weight="700" class="text-sec">LONGEST STREAK</text>
-      <text x="0" y="212" font-size="24" font-weight="700" fill="${theme.accentBright}">${longest.count} days</text>
+      <text x="0" y="212" font-size="24" font-weight="700" fill="${theme.accentBright}">${longest.count} ${longUnit}</text>
       <text x="0" y="234" font-size="12" class="text-sec">${escapeXml(longestDatesText)}</text>
     </g>
   `;
