@@ -19,9 +19,9 @@
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg?v=c8a5319" />
-  <source media="(prefers-color-scheme: light)" srcset="profile/cards/stats-light.svg?v=5b3ba25" />
-  <img alt="GitHub Stats" src="profile/cards/stats-light.svg?v=5b3ba25" width="49%" />
+  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg?v=5f25e78" />
+  <source media="(prefers-color-scheme: light)" srcset="profile/cards/stats-light.svg?v=354ba47" />
+  <img alt="GitHub Stats" src="profile/cards/stats-light.svg?v=354ba47" width="49%" />
 </picture>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="profile/cards/languages-dark.svg?v=c7ca2a1" />
@@ -30,9 +30,9 @@
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-dark.svg?v=1c29be9" />
-  <source media="(prefers-color-scheme: light)" srcset="profile/cards/streak-light.svg?v=1c35318" />
-  <img alt="Contribution Streak" src="profile/cards/streak-light.svg?v=1c35318" width="100%" />
+  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-dark.svg?v=d7136f8" />
+  <source media="(prefers-color-scheme: light)" srcset="profile/cards/streak-light.svg?v=5ad75b8" />
+  <img alt="Contribution Streak" src="profile/cards/streak-light.svg?v=5ad75b8" width="100%" />
 </picture>
 
 <picture>
