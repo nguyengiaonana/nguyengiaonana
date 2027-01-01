@@ -19,14 +19,14 @@
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg?v=7608c2a" />
-  <source media="(prefers-color-scheme: light)" srcset="profile/cards/stats-light.svg?v=d9d74ec" />
-  <img alt="GitHub Stats" src="profile/cards/stats-light.svg?v=d9d74ec" width="49%" />
+  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg?v=7c2c760" />
+  <source media="(prefers-color-scheme: light)" srcset="profile/cards/stats-light.svg?v=70e0334" />
+  <img alt="GitHub Stats" src="profile/cards/stats-light.svg?v=70e0334" width="49%" />
 </picture>
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/languages-dark.svg?v=c7ca2a1" />
-  <source media="(prefers-color-scheme: light)" srcset="profile/cards/languages-light.svg?v=3ecd6a0" />
-  <img alt="Languages" src="profile/cards/languages-light.svg?v=3ecd6a0" width="49%" />
+  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/languages-dark.svg?v=1bb50f7" />
+  <source media="(prefers-color-scheme: light)" srcset="profile/cards/languages-light.svg?v=8727d69" />
+  <img alt="Languages" src="profile/cards/languages-light.svg?v=8727d69" width="49%" />
 </picture>
 
 <picture>

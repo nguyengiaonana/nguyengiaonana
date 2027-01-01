@@ -366,12 +366,12 @@ async function renderStatsCard(githubData, theme) {
   const colStep = (width - padX * 2 - blockW) / (metrics.length - 1);
 
   const extraCss = `
-    @keyframes statPulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.6; }
+    @keyframes towerScan {
+      0%, 60%, 100% { opacity: 1; }
+      25% { opacity: 0.45; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .stat-top { animation: none !important; }
+      .stat-blk { animation: none !important; opacity: 1 !important; }
     }
   `;
 
@@ -383,9 +383,8 @@ async function renderStatsCard(githubData, theme) {
     for (let b = 0; b < blocks; b++) {
       const y = baseY - (b + 1) * (blockH + blockGap);
       const shadeIdx = Math.min(4, 1 + Math.floor((b / maxBlocks) * 4));
-      const isTop = b === blocks - 1;
-      const anim = isTop ? ` class="stat-top" style="animation:statPulse 3.2s ${(colIdx * 0.4).toFixed(1)}s ease-in-out infinite"` : '';
-      towersSvg += `<rect${anim} x="${x}" y="${y}" width="${blockW}" height="${blockH}" rx="3" fill="${theme.squares[shadeIdx]}"/>`;
+      const delay = (colIdx * 0.3 + b * 0.14).toFixed(2);
+      towersSvg += `<rect class="stat-blk" x="${x}" y="${y}" width="${blockW}" height="${blockH}" rx="3" fill="${theme.squares[shadeIdx]}" style="animation:towerScan 3.6s ${delay}s ease-in-out infinite"/>`;
     }
 
     const topY = baseY - blocks * (blockH + blockGap) - 10;
@@ -453,6 +452,16 @@ async function renderLanguagesCard(githubData, theme) {
   const textPool = `LANGUAGES (1% / SQUARE)${githubData.isSample ? 'Sample data' : ''}${allocations.map((a) => `${a.name}${a.count}%`).join('')}`;
   const fontCss = await buildSubsetFontCss(textPool);
 
+  const extraCss = `
+    @keyframes langRipple {
+      0%, 65%, 100% { opacity: 1; transform: scale(1); }
+      25% { opacity: 0.48; transform: scale(0.86); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .lang-sq { animation: none !important; opacity: 1 !important; transform: none !important; }
+    }
+  `;
+
   const gridX = 40;
   const gridY = 82;
   const cell = 25;
@@ -464,7 +473,8 @@ async function renderLanguagesCard(githubData, theme) {
     const c = i % 10;
     const x = gridX + c * cell;
     const y = gridY + r * cell;
-    gridSvg += `<rect x="${x}" y="${y}" width="${sq}" height="${sq}" rx="3.5" fill="${squares100[i] || theme.squares[0]}"/>`;
+    const delay = ((r + c) * 0.14).toFixed(2);
+    gridSvg += `<rect class="lang-sq" x="${x}" y="${y}" width="${sq}" height="${sq}" rx="3.5" fill="${squares100[i] || theme.squares[0]}" style="transform-box:fill-box;transform-origin:center;animation:langRipple 4.2s ${delay}s ease-in-out infinite"/>`;
   }
 
   let legendSvg = '';
@@ -492,6 +502,7 @@ async function renderLanguagesCard(githubData, theme) {
     height,
     theme,
     fontCss,
+    extraCss,
     body,
     title: 'Languages',
   });
