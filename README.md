@@ -30,37 +30,37 @@
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-dark.svg?v=6e10f95" />
-  <source media="(prefers-color-scheme: light)" srcset="profile/cards/streak-light.svg?v=51082af" />
-  <img alt="Contribution Streak" src="profile/cards/streak-light.svg?v=51082af" width="100%" />
+  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-dark.svg?v=1c29be9" />
+  <source media="(prefers-color-scheme: light)" srcset="profile/cards/streak-light.svg?v=1c35318" />
+  <img alt="Contribution Streak" src="profile/cards/streak-light.svg?v=1c35318" width="100%" />
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/projects-heading-dark.svg?v=dca2c3e" />
-  <source media="(prefers-color-scheme: light)" srcset="profile/cards/projects-heading-light.svg?v=eff13d1" />
-  <img alt="Featured Projects" src="profile/cards/projects-heading-light.svg?v=eff13d1" width="100%" />
+  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/projects-heading-dark.svg?v=76ef7c6" />
+  <source media="(prefers-color-scheme: light)" srcset="profile/cards/projects-heading-light.svg?v=b17c4ef" />
+  <img alt="Featured Projects" src="profile/cards/projects-heading-light.svg?v=b17c4ef" width="100%" />
 </picture>
 
 <a href="https://github.com/nguyengiaonana/mindmap"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/project-0-dark.svg?v=67caefc" />
-  <source media="(prefers-color-scheme: light)" srcset="profile/cards/project-0-light.svg?v=7ea897a" />
-  <img alt="mindmap — Interactive mind mapping web application for organizing ideas visually." src="profile/cards/project-0-light.svg?v=7ea897a" width="49%" />
+  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/project-0-dark.svg?v=f3bff19" />
+  <source media="(prefers-color-scheme: light)" srcset="profile/cards/project-0-light.svg?v=bc6c4c9" />
+  <img alt="mindmap — Interactive mind mapping web application for organizing ideas visually." src="profile/cards/project-0-light.svg?v=bc6c4c9" width="49%" />
 </picture></a>
 <a href="https://github.com/nguyengiaonana/thuvien"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/project-1-dark.svg?v=4824b3e" />
-  <source media="(prefers-color-scheme: light)" srcset="profile/cards/project-1-light.svg?v=06526be" />
-  <img alt="thuvien — Digital library web app for browsing and managing collections." src="profile/cards/project-1-light.svg?v=06526be" width="49%" />
+  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/project-1-dark.svg?v=35d810d" />
+  <source media="(prefers-color-scheme: light)" srcset="profile/cards/project-1-light.svg?v=87c21ee" />
+  <img alt="thuvien — Digital library web app for browsing and managing collections." src="profile/cards/project-1-light.svg?v=87c21ee" width="49%" />
 </picture></a>
 
 <a href="https://github.com/nguyengiaonana/thuyettrinhmucdong"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/project-2-dark.svg?v=c134b89" />
-  <source media="(prefers-color-scheme: light)" srcset="profile/cards/project-2-light.svg?v=dd9c758" />
-  <img alt="thuyettrinhmucdong — Dynamic presentation and slide deck showcase built for the web." src="profile/cards/project-2-light.svg?v=dd9c758" width="49%" />
+  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/project-2-dark.svg?v=2a877d7" />
+  <source media="(prefers-color-scheme: light)" srcset="profile/cards/project-2-light.svg?v=bb086b6" />
+  <img alt="thuyettrinhmucdong — Dynamic presentation and slide deck showcase built for the web." src="profile/cards/project-2-light.svg?v=bb086b6" width="49%" />
 </picture></a>
 <a href="https://github.com/nguyengiaonana/1"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/project-3-dark.svg?v=09ad548" />
-  <source media="(prefers-color-scheme: light)" srcset="profile/cards/project-3-light.svg?v=9717bf0" />
-  <img alt="1 — Python experiments, automation scripts, and algorithmic utilities." src="profile/cards/project-3-light.svg?v=9717bf0" width="49%" />
+  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/project-3-dark.svg?v=dfe4b00" />
+  <source media="(prefers-color-scheme: light)" srcset="profile/cards/project-3-light.svg?v=a58393e" />
+  <img alt="1 — Python experiments, automation scripts, and algorithmic utilities." src="profile/cards/project-3-light.svg?v=a58393e" width="49%" />
 </picture></a>
 
 <a href="https://www.tiktok.com/@acccuaphucmap"><picture>

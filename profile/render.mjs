@@ -600,19 +600,36 @@ async function renderProjectsHeadingCard(theme) {
   const height = 84;
   const title = 'FEATURED PROJECTS';
   const fontCss = await buildSubsetFontCss(title);
+  const perim = 2 * ((width - 2) + (height - 2)) - 20;
+
+  const extraCss = `
+    @keyframes headWave {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    @keyframes headBorderChase {
+      0% { stroke-dashoffset: 0; }
+      100% { stroke-dashoffset: -${perim}; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .head-sq, .border-chase { animation: none !important; }
+    }
+  `;
 
   let squaresSvg = '';
   for (let i = 0; i < 6; i++) {
     const x = 44 + i * 18;
-    squaresSvg += `<rect x="${x}" y="35" width="13" height="13" rx="2.5" fill="${theme.squares[Math.min(4, i % 5)]}"/>`;
+    const delay = (i * 0.2).toFixed(2);
+    squaresSvg += `<rect class="head-sq" x="${x}" y="35" width="13" height="13" rx="2.5" fill="${theme.squares[Math.min(4, i % 5)]}" style="animation:headWave 2.6s ${delay}s ease-in-out infinite"/>`;
   }
 
   const body = `
+    <rect class="border-chase" x="1" y="1" width="${width - 2}" height="${height - 2}" rx="12" ry="12" fill="none" stroke="${theme.accent}" stroke-width="1.8" stroke-opacity="0.7" stroke-dasharray="180 ${perim - 180}" style="animation:headBorderChase 7s linear infinite"/>
     ${squaresSvg}
     <text x="166" y="48" font-size="18" font-weight="700" class="text-main">${title}</text>
   `;
 
-  return wrapSvg({ width, height, theme, fontCss, body, title: 'Featured Projects' });
+  return wrapSvg({ width, height, theme, fontCss, extraCss, body, title: 'Featured Projects' });
 }
 
 async function renderProjectCard(project, index, theme) {
@@ -621,6 +638,21 @@ async function renderProjectCard(project, index, theme) {
   const tags = (project.tags || []).slice(0, 3);
   const textPool = `${project.name}${project.description}${project.language}${tags.join('')}->`;
   const fontCss = await buildSubsetFontCss(textPool);
+  const perim = 2 * ((width - 2) + (height - 2)) - 20;
+
+  const extraCss = `
+    @keyframes projWave {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+    @keyframes projBorderChase {
+      0% { stroke-dashoffset: 0; }
+      100% { stroke-dashoffset: -${perim}; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .proj-sq, .border-chase { animation: none !important; }
+    }
+  `;
 
   const words = String(project.description || '').split(' ');
   let line1 = '';
@@ -640,7 +672,8 @@ async function renderProjectCard(project, index, theme) {
       const x = width - 104 + c * 16;
       const y = 28 + r * 16;
       const lvl = seededLevel(r + index, c, 4);
-      decoSvg += `<rect x="${x}" y="${y}" width="12" height="12" rx="2.5" fill="${theme.squares[lvl]}"/>`;
+      const delay = ((r + c) * 0.25).toFixed(2);
+      decoSvg += `<rect class="proj-sq" x="${x}" y="${y}" width="12" height="12" rx="2.5" fill="${theme.squares[lvl]}" style="animation:projWave 3s ${delay}s ease-in-out infinite"/>`;
     }
   }
 
@@ -657,12 +690,14 @@ async function renderProjectCard(project, index, theme) {
     tagX += pillW + 10;
   });
 
+  const chaseDelay = (index * -1.5).toFixed(1);
   const body = `
+    <rect class="border-chase" x="1" y="1" width="${width - 2}" height="${height - 2}" rx="12" ry="12" fill="none" stroke="${theme.accent}" stroke-width="1.8" stroke-opacity="0.7" stroke-dasharray="140 ${perim - 140}" style="animation:projBorderChase 6s ${chaseDelay}s linear infinite"/>
     ${decoSvg}
     <text x="36" y="50" font-size="22" font-weight="700" class="text-main">${escapeXml(project.name)}</text>
     <text x="36" y="88" font-size="14" class="text-sec">${escapeXml(line1)}</text>
     ${line2 ? `<text x="36" y="110" font-size="14" class="text-sec">${escapeXml(line2)}</text>` : ''}
-    <rect x="36" y="134" width="10" height="10" rx="2.5" fill="${theme.accent}"/>
+    <rect class="proj-sq" x="36" y="134" width="10" height="10" rx="2.5" fill="${theme.accent}" style="animation:projWave 3s 0.2s ease-in-out infinite"/>
     <text x="54" y="143" font-size="13" font-weight="700" class="text-main">${escapeXml(project.language || 'Code')}</text>
     ${tagsSvg}
   `;
@@ -672,6 +707,7 @@ async function renderProjectCard(project, index, theme) {
     height,
     theme,
     fontCss,
+    extraCss,
     body,
     title: project.name,
   });
