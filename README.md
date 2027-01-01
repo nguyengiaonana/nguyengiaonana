@@ -1,9 +1,9 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/header-dark.svg?v=d485e02" />
-  <source media="(prefers-color-scheme: light)" srcset="profile/cards/header-light.svg?v=4b4d974" />
-  <img alt="0nana — Full stack developer who builds cinematic web experiences" src="profile/cards/header-light.svg?v=4b4d974" width="100%" />
+  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/header-dark.svg?v=8b5fa4a" />
+  <source media="(prefers-color-scheme: light)" srcset="profile/cards/header-light.svg?v=742069b" />
+  <img alt="0nana — Full stack developer who builds cinematic web experiences" src="profile/cards/header-light.svg?v=742069b" width="100%" />
 </picture>
 
 <picture>
@@ -19,14 +19,14 @@
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg?v=4d0a914" />
-  <source media="(prefers-color-scheme: light)" srcset="profile/cards/stats-light.svg?v=ff11828" />
-  <img alt="GitHub Stats" src="profile/cards/stats-light.svg?v=ff11828" width="49%" />
+  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg?v=6e9a38b" />
+  <source media="(prefers-color-scheme: light)" srcset="profile/cards/stats-light.svg?v=a6c7996" />
+  <img alt="GitHub Stats" src="profile/cards/stats-light.svg?v=a6c7996" width="49%" />
 </picture>
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/languages-dark.svg?v=c7ca2a1" />
-  <source media="(prefers-color-scheme: light)" srcset="profile/cards/languages-light.svg?v=3ecd6a0" />
-  <img alt="Languages" src="profile/cards/languages-light.svg?v=3ecd6a0" width="49%" />
+  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/languages-dark.svg?v=c1893c1" />
+  <source media="(prefers-color-scheme: light)" srcset="profile/cards/languages-light.svg?v=d00dbe3" />
+  <img alt="Languages" src="profile/cards/languages-light.svg?v=d00dbe3" width="49%" />
 </picture>
 
 <picture>
