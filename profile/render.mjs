@@ -842,11 +842,7 @@ function pictureTag(name, alt, widthAttr, hashes) {
   const lightHash = hashes.get(`${name}-light.svg`) || '';
   const darkQ = darkHash ? `?v=${darkHash}` : '';
   const lightQ = lightHash ? `?v=${lightHash}` : '';
-  return `<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/${name}-dark.svg${darkQ}" />
-  <source media="(prefers-color-scheme: light)" srcset="profile/cards/${name}-light.svg${lightQ}" />
-  <img alt="${escapeXml(alt)}" src="profile/cards/${name}-light.svg${lightQ}" width="${widthAttr}" />
-</picture>`;
+  return `<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/${name}-dark.svg${darkQ}" /><source media="(prefers-color-scheme: light)" srcset="profile/cards/${name}-light.svg${lightQ}" /><img alt="${escapeXml(alt)}" src="profile/cards/${name}-light.svg${lightQ}" width="${widthAttr}" /></picture>`;
 }
 
 function buildReadme(config, hashes) {
@@ -862,32 +858,16 @@ function buildReadme(config, hashes) {
     (l, i) => `<a href="${escapeXml(l.url)}">${pictureTag(`link-${i}`, `${l.label}: ${l.handle}`, linkWidth, hashes)}</a>`
   );
 
-  return `<div align="center">
-
-${pictureTag('header', `${config.shortName} — ${config.role}`, '100%', hashes)}
-
-${pictureTag('about', 'About — git log', '100%', hashes)}
-
-${pictureTag('stack', 'Tech Stack', '100%', hashes)}
-
-${pictureTag('stats', 'GitHub Stats', '49%', hashes)}
-${pictureTag('languages', 'Languages', '49%', hashes)}
-
-${pictureTag('streak', 'Contribution Streak', '100%', hashes)}
-
-${pictureTag('projects-heading', 'Featured Projects', '100%', hashes)}
-
-${projectLinks[0] || ''}
-${projectLinks[1] || ''}
-
-${projectLinks[2] || ''}
-${projectLinks[3] || ''}
-
-${linkButtons.join('\n')}
-
-${pictureTag('footer', 'git push origin main — Everything up-to-date', '100%', hashes)}
-
-</div>
+  return `<p align="center">${pictureTag('header', `${config.shortName} — ${config.role}`, '100%', hashes)}</p>
+<p align="center">${pictureTag('about', 'About — git log', '100%', hashes)}</p>
+<p align="center">${pictureTag('stack', 'Tech Stack', '100%', hashes)}</p>
+<p align="center">${pictureTag('stats', 'GitHub Stats', '49%', hashes)} ${pictureTag('languages', 'Languages', '49%', hashes)}</p>
+<p align="center">${pictureTag('streak', 'Contribution Streak', '100%', hashes)}</p>
+<p align="center">${pictureTag('projects-heading', 'Featured Projects', '100%', hashes)}</p>
+<p align="center">${projectLinks[0] || ''} ${projectLinks[1] || ''}</p>
+<p align="center">${projectLinks[2] || ''} ${projectLinks[3] || ''}</p>
+<p align="center">${linkButtons.join(' ')}</p>
+<p align="center">${pictureTag('footer', 'git push origin main — Everything up-to-date', '100%', hashes)}</p>
 `;
 }
 
