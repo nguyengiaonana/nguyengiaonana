@@ -28,13 +28,11 @@ function seededLevel(r, c, max = 4) {
 
 async function extractPortraitGrid(photoRelPath) {
   const fullPath = path.resolve(rootDir, photoRelPath);
-  const size = 60;
+  const size = 80;
   try {
     const { data, info } = await sharp(fullPath)
-      .resize(size, size, { fit: 'cover', position: 'attention' })
+      .resize(size, size, { fit: 'cover', position: 'attention', kernel: 'lanczos3' })
       .grayscale()
-      .normalize()
-      .sharpen({ sigma: 0.8 })
       .raw()
       .toBuffer({ resolveWithObject: true });
 
@@ -51,8 +49,9 @@ async function extractPortraitGrid(photoRelPath) {
       const row = [];
       for (let c = 0; c < size; c++) {
         const idx = r * size + c;
-        const norm = (data[idx] - minFg) / span;
-        const shade = Math.min(6, Math.max(0, Math.round(norm * 6)));
+        const norm = (data[idx] - minFg) / span; // 0 (darkest) .. 1 (brightest)
+        // Map to 0..15 for smooth 16-shade grayscale
+        const shade = Math.min(15, Math.max(0, Math.round(norm * 15)));
         row.push(shade);
       }
       grid.push(row);
@@ -63,13 +62,13 @@ async function extractPortraitGrid(photoRelPath) {
     for (let r = 0; r < size; r++) {
       const row = [];
       for (let c = 0; c < size; c++) {
-        const dx = (c - 29.5) / 20;
-        const dy = (r - 25) / 22;
+        const dx = (c - 39.5) / 26;
+        const dy = (r - 34) / 28;
         const inHead = dx * dx + dy * dy <= 1;
-        const sdx = (c - 29.5) / 28;
-        const sdy = (r - 58) / 20;
+        const sdx = (c - 39.5) / 36;
+        const sdy = (r - 78) / 26;
         const inShoulders = sdx * sdx + sdy * sdy <= 1;
-        row.push(inHead || inShoulders ? ((r + c) % 7) : 0);
+        row.push(inHead || inShoulders ? ((r + c) % 16) : 15);
       }
       grid.push(row);
     }
@@ -92,18 +91,21 @@ async function renderHeaderCard(config, portraitGrid, theme) {
   const pOriginX = 44;
   const pOriginY = 30;
   const pCell = 360 / pSizeGrid;
-  const pGap = 0.8;
+  const pGap = 0.4;
   const pSq = +(pCell - pGap).toFixed(2);
 
   let portraitSvg = '';
   for (let r = 0; r < pSizeGrid; r++) {
     for (let c = 0; c < pSizeGrid; c++) {
-      const shade = portraitGrid[r][c];
+      const shade16 = portraitGrid[r][c]; // 0 (darkest) .. 15 (brightest)
       const x = (pOriginX + c * pCell).toFixed(1);
       const y = (pOriginY + r * pCell).toFixed(1);
-      const idx = theme.mode === 'light' ? 6 - shade : shade;
-      const fill = theme.portraitShades[idx];
-      portraitSvg += `<rect x="${x}" y="${y}" width="${pSq}" height="${pSq}" rx="1" fill="${fill}"/>`;
+      // Map 0..15 to clean monochrome gray levels
+      const v = theme.mode === 'light'
+        ? Math.round(18 + (shade16 / 15) * (244 - 18))
+        : Math.round(22 + (shade16 / 15) * (248 - 22));
+      const fill = `#${v.toString(16).padStart(2, '0').repeat(3)}`;
+      portraitSvg += `<rect x="${x}" y="${y}" width="${pSq}" height="${pSq}" rx="0.8" fill="${fill}"/>`;
     }
   }
 
@@ -333,6 +335,16 @@ async function renderStatsCard(githubData, theme) {
   const blockGap = 4;
   const colStep = (width - padX * 2 - blockW) / (metrics.length - 1);
 
+  const extraCss = `
+    @keyframes statPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .stat-top { animation: none !important; }
+    }
+  `;
+
   let towersSvg = '';
   metrics.forEach((m, colIdx) => {
     const x = Math.round(padX + colIdx * colStep);
@@ -341,7 +353,9 @@ async function renderStatsCard(githubData, theme) {
     for (let b = 0; b < blocks; b++) {
       const y = baseY - (b + 1) * (blockH + blockGap);
       const shadeIdx = Math.min(4, 1 + Math.floor((b / maxBlocks) * 4));
-      towersSvg += `<rect x="${x}" y="${y}" width="${blockW}" height="${blockH}" rx="3" fill="${theme.squares[shadeIdx]}"/>`;
+      const isTop = b === blocks - 1;
+      const anim = isTop ? ` class="stat-top" style="animation:statPulse 3.2s ${(colIdx * 0.4).toFixed(1)}s ease-in-out infinite"` : '';
+      towersSvg += `<rect${anim} x="${x}" y="${y}" width="${blockW}" height="${blockH}" rx="3" fill="${theme.squares[shadeIdx]}"/>`;
     }
 
     const topY = baseY - blocks * (blockH + blockGap) - 10;
@@ -362,6 +376,7 @@ async function renderStatsCard(githubData, theme) {
     height,
     theme,
     fontCss,
+    extraCss,
     body,
     title: 'GitHub Stats',
   });
