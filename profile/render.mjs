@@ -645,12 +645,20 @@ async function renderProjectCard(project, index, theme) {
       0%, 100% { opacity: 1; }
       50% { opacity: 0.3; }
     }
+    @keyframes comet8 {
+      0% { opacity: 1; }
+      12.5% { opacity: 0.68; }
+      25% { opacity: 0.38; }
+      37.5% { opacity: 0.16; }
+      50%, 92% { opacity: 0.05; }
+      100% { opacity: 1; }
+    }
     @keyframes projBorderChase {
       0% { stroke-dashoffset: 0; }
       100% { stroke-dashoffset: -${perim}; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .proj-sq, .border-chase { animation: none !important; }
+      .proj-sq, .comet-sq, .border-chase { animation: none !important; opacity: 1 !important; }
     }
   `;
 
@@ -666,16 +674,19 @@ async function renderProjectCard(project, index, theme) {
   }
   if (line2.length > 54) line2 = line2.slice(0, 51) + '...';
 
+  // 8 squares perimeter clockwise: top row L->R, bottom row R->L
+  const loopOrder = [
+    [0, 0], [0, 1], [0, 2], [0, 3],
+    [1, 3], [1, 2], [1, 1], [1, 0],
+  ];
   let decoSvg = '';
-  for (let r = 0; r < 2; r++) {
-    for (let c = 0; c < 4; c++) {
-      const x = width - 104 + c * 16;
-      const y = 28 + r * 16;
-      const lvl = seededLevel(r + index, c, 4);
-      const delay = ((r + c) * 0.25).toFixed(2);
-      decoSvg += `<rect class="proj-sq" x="${x}" y="${y}" width="12" height="12" rx="2.5" fill="${theme.squares[lvl]}" style="animation:projWave 3s ${delay}s ease-in-out infinite"/>`;
-    }
-  }
+  loopOrder.forEach(([r, c], k) => {
+    const x = width - 104 + c * 16;
+    const y = 28 + r * 16;
+    const delay = (-(((8 - k) % 8) * 0.25 + index * 0.35)).toFixed(2);
+    decoSvg += `<rect x="${x}" y="${y}" width="12" height="12" rx="2.5" fill="${theme.squares[0]}"/>`;
+    decoSvg += `<rect class="comet-sq" x="${x}" y="${y}" width="12" height="12" rx="2.5" fill="${theme.accent}" style="animation:comet8 2s ${delay}s linear infinite"/>`;
+  });
 
   let tagsSvg = '';
   let tagX = 36;

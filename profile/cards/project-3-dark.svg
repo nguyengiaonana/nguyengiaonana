@@ -38,19 +38,27 @@
       0%, 100% { opacity: 1; }
       50% { opacity: 0.3; }
     }
+    @keyframes comet8 {
+      0% { opacity: 1; }
+      12.5% { opacity: 0.68; }
+      25% { opacity: 0.38; }
+      37.5% { opacity: 0.16; }
+      50%, 92% { opacity: 0.05; }
+      100% { opacity: 1; }
+    }
     @keyframes projBorderChase {
       0% { stroke-dashoffset: 0; }
       100% { stroke-dashoffset: -1672; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .proj-sq, .border-chase { animation: none !important; }
+      .proj-sq, .comet-sq, .border-chase { animation: none !important; opacity: 1 !important; }
     }
   
   </style>
   <rect class="card-bg" x="1" y="1" width="628" height="218" rx="12" ry="12"/>
   
     <rect class="border-chase" x="1" y="1" width="628" height="218" rx="12" ry="12" fill="none" stroke="#F5F5F5" stroke-width="1.8" stroke-opacity="0.7" stroke-dasharray="140 1532" style="animation:projBorderChase 6s -4.5s linear infinite"/>
-    <rect class="proj-sq" x="526" y="28" width="12" height="12" rx="2.5" fill="#333333" style="animation:projWave 3s 0.00s ease-in-out infinite"/><rect class="proj-sq" x="542" y="28" width="12" height="12" rx="2.5" fill="#F5F5F5" style="animation:projWave 3s 0.25s ease-in-out infinite"/><rect class="proj-sq" x="558" y="28" width="12" height="12" rx="2.5" fill="#999999" style="animation:projWave 3s 0.50s ease-in-out infinite"/><rect class="proj-sq" x="574" y="28" width="12" height="12" rx="2.5" fill="#1A1A1A" style="animation:projWave 3s 0.75s ease-in-out infinite"/><rect class="proj-sq" x="526" y="44" width="12" height="12" rx="2.5" fill="#F5F5F5" style="animation:projWave 3s 0.25s ease-in-out infinite"/><rect class="proj-sq" x="542" y="44" width="12" height="12" rx="2.5" fill="#595959" style="animation:projWave 3s 0.50s ease-in-out infinite"/><rect class="proj-sq" x="558" y="44" width="12" height="12" rx="2.5" fill="#F5F5F5" style="animation:projWave 3s 0.75s ease-in-out infinite"/><rect class="proj-sq" x="574" y="44" width="12" height="12" rx="2.5" fill="#333333" style="animation:projWave 3s 1.00s ease-in-out infinite"/>
+    <rect x="526" y="28" width="12" height="12" rx="2.5" fill="#1A1A1A"/><rect class="comet-sq" x="526" y="28" width="12" height="12" rx="2.5" fill="#F5F5F5" style="animation:comet8 2s -1.05s linear infinite"/><rect x="542" y="28" width="12" height="12" rx="2.5" fill="#1A1A1A"/><rect class="comet-sq" x="542" y="28" width="12" height="12" rx="2.5" fill="#F5F5F5" style="animation:comet8 2s -2.80s linear infinite"/><rect x="558" y="28" width="12" height="12" rx="2.5" fill="#1A1A1A"/><rect class="comet-sq" x="558" y="28" width="12" height="12" rx="2.5" fill="#F5F5F5" style="animation:comet8 2s -2.55s linear infinite"/><rect x="574" y="28" width="12" height="12" rx="2.5" fill="#1A1A1A"/><rect class="comet-sq" x="574" y="28" width="12" height="12" rx="2.5" fill="#F5F5F5" style="animation:comet8 2s -2.30s linear infinite"/><rect x="574" y="44" width="12" height="12" rx="2.5" fill="#1A1A1A"/><rect class="comet-sq" x="574" y="44" width="12" height="12" rx="2.5" fill="#F5F5F5" style="animation:comet8 2s -2.05s linear infinite"/><rect x="558" y="44" width="12" height="12" rx="2.5" fill="#1A1A1A"/><rect class="comet-sq" x="558" y="44" width="12" height="12" rx="2.5" fill="#F5F5F5" style="animation:comet8 2s -1.80s linear infinite"/><rect x="542" y="44" width="12" height="12" rx="2.5" fill="#1A1A1A"/><rect class="comet-sq" x="542" y="44" width="12" height="12" rx="2.5" fill="#F5F5F5" style="animation:comet8 2s -1.55s linear infinite"/><rect x="526" y="44" width="12" height="12" rx="2.5" fill="#1A1A1A"/><rect class="comet-sq" x="526" y="44" width="12" height="12" rx="2.5" fill="#F5F5F5" style="animation:comet8 2s -1.30s linear infinite"/>
     <text x="36" y="50" font-size="22" font-weight="700" class="text-main">1</text>
     <text x="36" y="88" font-size="14" class="text-sec">Python experiments, automation scripts, and utilities.</text>
     <text x="36" y="110" font-size="14" class="text-sec">algorithmic</text>
