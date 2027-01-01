@@ -121,6 +121,11 @@ async function renderHeaderCard(config, portraitGrid, theme) {
   const boardW = +(boardCols * cell).toFixed(1);
   const boardH = +(boardRows * cell).toFixed(1);
   const loopW = +(tCols * cell).toFixed(1);
+  const frameX = gridOriginX - 6;
+  const frameY = gridOriginY - 6;
+  const frameW = +(boardW + 8).toFixed(1);
+  const frameH = +(boardH + 8).toFixed(1);
+  const ledPerim = Math.round(2 * (frameW + frameH) - 16);
 
   // Static LED matrix background grid
   let ledBgSvg = '';
@@ -151,11 +156,18 @@ async function renderHeaderCard(config, portraitGrid, theme) {
       0% { transform: translateX(0px); }
       100% { transform: translateX(-${loopW}px); }
     }
+    @keyframes ledBorderChase {
+      0% { stroke-dashoffset: 0; }
+      100% { stroke-dashoffset: -${ledPerim}; }
+    }
     .led-track {
       animation: ledScroll 9s linear infinite;
     }
+    .led-border-chase {
+      animation: ledBorderChase 5.5s linear infinite;
+    }
     @media (prefers-reduced-motion: reduce) {
-      .led-track { animation: none !important; }
+      .led-track, .led-border-chase { animation: none !important; }
     }
   `;
 
@@ -167,6 +179,8 @@ async function renderHeaderCard(config, portraitGrid, theme) {
       </clipPath>
     </defs>
     <g>${portraitSvg}</g>
+    <rect x="${frameX}" y="${frameY}" width="${frameW}" height="${frameH}" rx="8" fill="none" stroke="${theme.border}" stroke-width="1.2"/>
+    <rect class="led-border-chase" x="${frameX}" y="${frameY}" width="${frameW}" height="${frameH}" rx="8" fill="none" stroke="${theme.accent}" stroke-width="2" stroke-dasharray="180 ${ledPerim - 180}"/>
     <g>${ledBgSvg}</g>
     <g clip-path="url(#ledClip)">
       <g class="led-track">${ledLitSvg}</g>

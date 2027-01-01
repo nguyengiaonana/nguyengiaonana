@@ -1,9 +1,9 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/header-dark.svg?v=8f7eb95" />
-  <source media="(prefers-color-scheme: light)" srcset="profile/cards/header-light.svg?v=a5477b8" />
-  <img alt="0nana — Full stack developer who builds cinematic web experiences" src="profile/cards/header-light.svg?v=a5477b8" width="100%" />
+  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/header-dark.svg?v=d485e02" />
+  <source media="(prefers-color-scheme: light)" srcset="profile/cards/header-light.svg?v=4b4d974" />
+  <img alt="0nana — Full stack developer who builds cinematic web experiences" src="profile/cards/header-light.svg?v=4b4d974" width="100%" />
 </picture>
 
 <picture>
@@ -30,9 +30,9 @@
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-dark.svg?v=379cc6d" />
-  <source media="(prefers-color-scheme: light)" srcset="profile/cards/streak-light.svg?v=f02d809" />
-  <img alt="Contribution Streak" src="profile/cards/streak-light.svg?v=f02d809" width="100%" />
+  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-dark.svg?v=1c29be9" />
+  <source media="(prefers-color-scheme: light)" srcset="profile/cards/streak-light.svg?v=1c35318" />
+  <img alt="Contribution Streak" src="profile/cards/streak-light.svg?v=1c35318" width="100%" />
 </picture>
 
 <picture>
