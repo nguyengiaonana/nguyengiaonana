@@ -19,20 +19,20 @@
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg?v=6e9a38b" />
-  <source media="(prefers-color-scheme: light)" srcset="profile/cards/stats-light.svg?v=a6c7996" />
-  <img alt="GitHub Stats" src="profile/cards/stats-light.svg?v=a6c7996" width="49%" />
+  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg?v=866a921" />
+  <source media="(prefers-color-scheme: light)" srcset="profile/cards/stats-light.svg?v=a306eae" />
+  <img alt="GitHub Stats" src="profile/cards/stats-light.svg?v=a306eae" width="49%" />
 </picture>
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/languages-dark.svg?v=c1893c1" />
-  <source media="(prefers-color-scheme: light)" srcset="profile/cards/languages-light.svg?v=d00dbe3" />
-  <img alt="Languages" src="profile/cards/languages-light.svg?v=d00dbe3" width="49%" />
+  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/languages-dark.svg?v=c7ca2a1" />
+  <source media="(prefers-color-scheme: light)" srcset="profile/cards/languages-light.svg?v=3ecd6a0" />
+  <img alt="Languages" src="profile/cards/languages-light.svg?v=3ecd6a0" width="49%" />
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-dark.svg?v=1cdd8a5" />
-  <source media="(prefers-color-scheme: light)" srcset="profile/cards/streak-light.svg?v=7947a0d" />
-  <img alt="Contribution Streak" src="profile/cards/streak-light.svg?v=7947a0d" width="100%" />
+  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-dark.svg?v=0f8137b" />
+  <source media="(prefers-color-scheme: light)" srcset="profile/cards/streak-light.svg?v=49084d0" />
+  <img alt="Contribution Streak" src="profile/cards/streak-light.svg?v=49084d0" width="100%" />
 </picture>
 
 <picture>
