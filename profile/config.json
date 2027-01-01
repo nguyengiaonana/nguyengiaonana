@@ -1,0 +1,99 @@
+{
+  "username": "nguyengiaonana",
+  "shortName": "GIA BAO",
+  "role": "Full stack developer who builds cinematic web experiences",
+  "location": "Ho Chi Minh City, Vietnam",
+  "photo": "profile/photo.png",
+  "about": [
+    {
+      "message": "feat: building animated SVG profile cards",
+      "date": "today"
+    },
+    {
+      "message": "learn: exploring GraphQL & procedural graphics",
+      "date": "this week"
+    },
+    {
+      "message": "ship: launched interactive mindmap & library apps",
+      "date": "last month"
+    },
+    {
+      "message": "init: started coding & building web projects",
+      "date": "2024"
+    }
+  ],
+  "stack": [
+    "JavaScript",
+    "TypeScript",
+    "Node.js",
+    "React",
+    "Next.js",
+    "Python",
+    "HTML5",
+    "CSS3",
+    "Tailwind CSS",
+    "Git",
+    "GitHub",
+    "Docker",
+    "PostgreSQL",
+    "MongoDB",
+    "Figma",
+    "Linux"
+  ],
+  "projects": [
+    {
+      "name": "mindmap",
+      "url": "https://github.com/nguyengiaonana/mindmap",
+      "description": "Interactive mind mapping web application for organizing ideas visually.",
+      "language": "HTML",
+      "tags": ["mindmap", "canvas", "web"]
+    },
+    {
+      "name": "thuvien",
+      "url": "https://github.com/nguyengiaonana/thuvien",
+      "description": "Digital library web app for browsing and managing collections.",
+      "language": "HTML",
+      "tags": ["library", "catalog", "frontend"]
+    },
+    {
+      "name": "thuyettrinhmucdong",
+      "url": "https://github.com/nguyengiaonana/thuyettrinhmucdong",
+      "description": "Dynamic presentation and slide deck showcase built for the web.",
+      "language": "HTML",
+      "tags": ["slides", "motion", "ui"]
+    },
+    {
+      "name": "1",
+      "url": "https://github.com/nguyengiaonana/1",
+      "description": "Python experiments, automation scripts, and algorithmic utilities.",
+      "language": "Python",
+      "tags": ["python", "scripts", "tools"]
+    }
+  ],
+  "links": [
+    {
+      "label": "Instagram",
+      "handle": "@nguyengiaonana",
+      "url": "https://instagram.com/nguyengiaonana",
+      "icon": "instagram"
+    },
+    {
+      "label": "GitHub",
+      "handle": "@nguyengiaonana",
+      "url": "https://github.com/nguyengiaonana",
+      "icon": "github"
+    },
+    {
+      "label": "LinkedIn",
+      "handle": "in/nguyengiaonana",
+      "url": "https://linkedin.com/in/nguyengiaonana",
+      "icon": "linkedin"
+    },
+    {
+      "label": "Email",
+      "handle": "hello@nggbao.onana",
+      "url": "mailto:hello@nggbao.onana",
+      "icon": "email"
+    }
+  ]
+}
