@@ -16,8 +16,6 @@ const dataPath = path.join(__dirname, 'data', 'github.json');
 const cardsDir = path.join(__dirname, 'cards');
 const fontsDir = path.join(__dirname, 'fonts');
 
-const CYCLE_SEC = 12;
-
 function deterministicHash(str) {
   return crypto.createHash('sha1').update(String(str)).digest('hex').slice(0, 7);
 }
@@ -26,16 +24,6 @@ function seededLevel(r, c, max = 4) {
   const n = Math.sin((r + 1) * 12.9898 + (c + 1) * 78.233) * 43758.5453;
   const frac = n - Math.floor(n);
   return Math.floor(frac * (max + 1));
-}
-
-function popKeyframes(name = 'sqPop') {
-  return `
-    @keyframes ${name} {
-      0%, 2% { opacity: 0; transform: scale(0.45); }
-      14%, 86% { opacity: 1; transform: scale(1); }
-      94%, 100% { opacity: 0; transform: scale(0.45); }
-    }
-  `;
 }
 
 async function extractPortraitGrid(photoRelPath) {
@@ -49,10 +37,10 @@ async function extractPortraitGrid(photoRelPath) {
 
     const borderSamples = [];
     for (let i = 0; i < 40; i++) {
-      borderSamples.push(data[i]); // top
-      borderSamples.push(data[39 * 40 + i]); // bottom
-      borderSamples.push(data[i * 40]); // left
-      borderSamples.push(data[i * 40 + 39]); // right
+      borderSamples.push(data[i]);
+      borderSamples.push(data[39 * 40 + i]);
+      borderSamples.push(data[i * 40]);
+      borderSamples.push(data[i * 40 + 39]);
     }
     borderSamples.sort((a, b) => a - b);
     const bgMedian = borderSamples[Math.floor(borderSamples.length / 2)];
@@ -84,9 +72,9 @@ async function extractPortraitGrid(photoRelPath) {
       for (let c = 0; c < 40; c++) {
         const idx = r * 40 + c;
         if (!fgMask[idx]) {
-          row.push(-1); // empty background square
+          row.push(-1);
         } else {
-          const norm = (data[idx] - minFg) / span; // 0 (darkest) .. 1 (brightest)
+          const norm = (data[idx] - minFg) / span;
           const shade = Math.min(6, Math.max(0, Math.round(norm * 6)));
           row.push(shade);
         }
@@ -95,7 +83,6 @@ async function extractPortraitGrid(photoRelPath) {
     }
     return grid;
   } catch {
-    // Fallback procedural avatar grid if photo missing
     const grid = [];
     for (let r = 0; r < 40; r++) {
       const row = [];
@@ -125,7 +112,6 @@ async function renderHeaderCard(config, portraitGrid, theme) {
   const textForSubset = `${shortName}${role}${location}${handleText}•`;
   const fontCss = await buildSubsetFontCss(textForSubset);
 
-  // Left: 40x40 portrait
   const pOriginX = 44;
   const pOriginY = 30;
   const pCell = 9;
@@ -138,25 +124,22 @@ async function renderHeaderCard(config, portraitGrid, theme) {
       const shade = portraitGrid[r][c];
       const x = (pOriginX + c * pCell).toFixed(1);
       const y = (pOriginY + r * pCell).toFixed(1);
-      const delay = (((r + c) / 78) * 1.4).toFixed(2);
 
       if (shade === -1) {
         portraitSvg += `<rect x="${x}" y="${y}" width="${pSize}" height="${pSize}" rx="1.6" fill="${theme.squares[0]}" opacity="0.45"/>`;
       } else {
-        // Flip shade index in light mode so dark features get darker shades
         const idx = theme.mode === 'light' ? 6 - shade : shade;
         const fill = theme.portraitShades[idx];
-        portraitSvg += `<rect class="anim-pop" x="${x}" y="${y}" width="${pSize}" height="${pSize}" rx="1.6" fill="${fill}" style="transform-box:fill-box;transform-origin:center;animation:sqPop ${CYCLE_SEC}s ${delay}s infinite ease-out both"/>`;
+        portraitSvg += `<rect x="${x}" y="${y}" width="${pSize}" height="${pSize}" rx="1.6" fill="${fill}"/>`;
       }
     }
   }
 
-  // Right: 5x7 pixel font on contribution grid
   const { grid: nameGrid, rows: gRows, cols: gCols } = textToPixelGrid(shortName, 2, 2);
   const gridOriginX = 452;
   const gridOriginY = 48;
   const availW = 780;
-  const cell = Math.min(18, Math.floor(availW / gCols));
+  const cell = Math.min(20, Math.floor(availW / gCols));
   const sqSize = +(cell * 0.82).toFixed(1);
 
   let nameGridSvg = '';
@@ -165,45 +148,19 @@ async function renderHeaderCard(config, portraitGrid, theme) {
       const x = (gridOriginX + c * cell).toFixed(1);
       const y = (gridOriginY + r * cell).toFixed(1);
       const isName = nameGrid[r][c];
-      const randLvl = seededLevel(r, c, 3);
-      const startColor = theme.squares[randLvl];
-      const colFrac = c / Math.max(1, gCols - 1);
-      const delay = (colFrac * 1.3).toFixed(2);
-
       if (isName) {
-        nameGridSvg += `<rect class="name-sq" x="${x}" y="${y}" width="${sqSize}" height="${sqSize}" rx="2.5" fill="${startColor}" style="--start-fill:${startColor};animation:nameLight ${CYCLE_SEC}s ${delay}s infinite ease-in-out both"/>`;
+        nameGridSvg += `<rect x="${x}" y="${y}" width="${sqSize}" height="${sqSize}" rx="2.5" fill="${theme.accent}"/>`;
       } else {
-        nameGridSvg += `<rect class="bg-sq" x="${x}" y="${y}" width="${sqSize}" height="${sqSize}" rx="2.5" fill="${startColor}" style="--start-fill:${startColor};animation:bgFade ${CYCLE_SEC}s ${delay}s infinite ease-in-out both"/>`;
+        nameGridSvg += `<rect x="${x}" y="${y}" width="${sqSize}" height="${sqSize}" rx="2.5" fill="${theme.squares[0]}" opacity="0.5"/>`;
       }
     }
   }
 
   const infoY = gridOriginY + gRows * cell + 46;
-  const extraCss = `
-    ${popKeyframes('sqPop')}
-    @keyframes bgFade {
-      0%, 6% { fill: var(--start-fill); opacity: 0.9; }
-      20%, 84% { fill: ${theme.squares[0]}; opacity: 0.45; }
-      95%, 100% { fill: var(--start-fill); opacity: 0.9; }
-    }
-    @keyframes nameLight {
-      0%, 4% { fill: var(--start-fill); opacity: 0.95; }
-      14% { fill: ${theme.accent}; opacity: 1; }
-      22% { fill: ${theme.accentBright}; opacity: 1; }
-      30%, 84% { fill: ${theme.accent}; opacity: 1; }
-      95%, 100% { fill: var(--start-fill); opacity: 0.95; }
-    }
-    @keyframes textReveal {
-      0%, 8% { opacity: 0; transform: translateY(6px); }
-      18%, 85% { opacity: 1; transform: translateY(0); }
-      94%, 100% { opacity: 0; transform: translateY(6px); }
-    }
-  `;
-
   const body = `
     <g>${portraitSvg}</g>
     <g>${nameGridSvg}</g>
-    <g class="anim-fade" style="animation:textReveal ${CYCLE_SEC}s 0.4s infinite ease-out both">
+    <g>
       <text x="${gridOriginX}" y="${infoY}" font-size="22" font-weight="700" class="text-main">${escapeXml(role)}</text>
       <text x="${gridOriginX}" y="${infoY + 38}" font-size="16" font-weight="400" class="text-sec">${escapeXml(location)}  •  ${escapeXml(handleText)}</text>
     </g>
@@ -214,7 +171,6 @@ async function renderHeaderCard(config, portraitGrid, theme) {
     height,
     theme,
     fontCss,
-    extraCss,
     body,
     title: `${shortName} — ${role}`,
   });
@@ -242,35 +198,20 @@ async function renderAboutCard(config, theme) {
   const rowStep = 52;
   const totalLineLen = Math.max(40, (rows.length - 1) * rowStep);
 
-  const extraCss = `
-    @keyframes drawLine {
-      0%, 4% { stroke-dashoffset: ${totalLineLen}; }
-      24%, 86% { stroke-dashoffset: 0; }
-      95%, 100% { stroke-dashoffset: ${totalLineLen}; }
-    }
-    @keyframes commitRow {
-      0%, 4% { opacity: 0; transform: translateX(-8px); }
-      16%, 86% { opacity: 1; transform: translateX(0); }
-      95%, 100% { opacity: 0; transform: translateX(-8px); }
-    }
-  `;
-
   let commitsSvg = `
-    <line class="anim-line" x1="${lineX}" y1="${rowStartY}" x2="${lineX}" y2="${rowStartY + totalLineLen}"
-      stroke="${theme.border}" stroke-width="3" stroke-dasharray="${totalLineLen}" stroke-dashoffset="${totalLineLen}"
-      style="animation:drawLine ${CYCLE_SEC}s 0.2s infinite ease-out both"/>
+    <line x1="${lineX}" y1="${rowStartY}" x2="${lineX}" y2="${rowStartY + totalLineLen}"
+      stroke="${theme.border}" stroke-width="3"/>
   `;
 
   rows.forEach((row, i) => {
     const y = rowStartY + i * rowStep;
-    const delay = (0.25 + i * 0.35).toFixed(2);
     const nodeColor = i === 0 ? theme.accent : theme.squares[2];
     const headSvg = row.headTag
       ? `<tspan fill="${theme.accent}" font-weight="700">${escapeXml(row.headTag)}</tspan>`
       : '';
 
     commitsSvg += `
-      <g class="anim-fade" style="animation:commitRow ${CYCLE_SEC}s ${delay}s infinite ease-out both">
+      <g>
         <rect x="${lineX - 7}" y="${y - 7}" width="14" height="14" rx="3" fill="${nodeColor}" stroke="${theme.card}" stroke-width="2"/>
         <text x="${lineX + 26}" y="${y + 5}" font-size="15">
           <tspan fill="${theme.accent}" font-weight="700">${row.hash}</tspan>${headSvg}
@@ -291,7 +232,6 @@ async function renderAboutCard(config, theme) {
     height,
     theme,
     fontCss,
-    extraCss,
     body,
     title: 'About — git log',
   });
@@ -301,16 +241,8 @@ async function renderStackCard(config, theme) {
   const width = 1280;
   const height = 340;
   const stack = (config.stack || []).slice(0, 16);
-  const textPool = `Tech Stack${stack.join('')}`;
+  const textPool = `TECH STACK${stack.join('')}`;
   const fontCss = await buildSubsetFontCss(textPool);
-
-  const extraCss = `
-    @keyframes tileFlip {
-      0%, 2% { opacity: 0; transform: scaleX(0.1); }
-      14%, 86% { opacity: 1; transform: scaleX(1); }
-      95%, 100% { opacity: 0; transform: scaleX(0.1); }
-    }
-  `;
 
   const padX = 48;
   const startY = 74;
@@ -325,13 +257,12 @@ async function renderStackCard(config, theme) {
     const col = idx % cols;
     const x = padX + col * (tileW + gap);
     const y = startY + row * (tileH + gap);
-    const delay = (idx * 0.1).toFixed(2);
     const iconSize = 34;
     const iconX = x + (tileW - iconSize) / 2;
     const iconY = y + 20;
 
     tilesSvg += `
-      <g class="anim-flip" style="transform-box:fill-box;transform-origin:center;animation:tileFlip ${CYCLE_SEC}s ${delay}s infinite ease-out both">
+      <g>
         <rect x="${x}" y="${y}" width="${tileW}" height="${tileH}" rx="8" fill="${theme.squares[0]}" stroke="${theme.border}" stroke-width="1.2"/>
         ${renderIconSvg(tool, { x: iconX, y: iconY, size: iconSize, color: theme.text })}
         <text x="${x + tileW / 2}" y="${y + tileH - 18}" text-anchor="middle" font-size="12" font-weight="700" class="text-main">${escapeXml(tool)}</text>
@@ -349,7 +280,6 @@ async function renderStackCard(config, theme) {
     height,
     theme,
     fontCss,
-    extraCss,
     body,
     title: 'Tech Stack',
   });
@@ -367,21 +297,8 @@ async function renderStatsCard(githubData, theme) {
     { label: 'Repos', value: s.repos },
   ];
 
-  const textPool = `GitHub Stats${githubData.isSample ? 'Sample data' : ''}${metrics.map((m) => `${m.label}${m.value}`).join('')}`;
+  const textPool = `GITHUB STATS${githubData.isSample ? 'Sample data' : ''}${metrics.map((m) => `${m.label}${m.value}`).join('')}`;
   const fontCss = await buildSubsetFontCss(textPool);
-
-  const extraCss = `
-    @keyframes blockDrop {
-      0%, 2% { opacity: 0; transform: translateY(-28px); }
-      14%, 86% { opacity: 1; transform: translateY(0); }
-      95%, 100% { opacity: 0; transform: translateY(-28px); }
-    }
-    @keyframes numFade {
-      0%, 8% { opacity: 0; }
-      20%, 86% { opacity: 1; }
-      95%, 100% { opacity: 0; }
-    }
-  `;
 
   const maxBlocks = 10;
   const logValues = metrics.map((m) => Math.log10(Math.max(0, m.value) + 1));
@@ -402,14 +319,12 @@ async function renderStatsCard(githubData, theme) {
     for (let b = 0; b < blocks; b++) {
       const y = baseY - (b + 1) * (blockH + blockGap);
       const shadeIdx = Math.min(4, 1 + Math.floor((b / maxBlocks) * 4));
-      const delay = (colIdx * 0.14 + b * 0.08).toFixed(2);
-      towersSvg += `<rect class="anim-drop" x="${x}" y="${y}" width="${blockW}" height="${blockH}" rx="3" fill="${theme.squares[shadeIdx]}" style="animation:blockDrop ${CYCLE_SEC}s ${delay}s infinite ease-out both"/>`;
+      towersSvg += `<rect x="${x}" y="${y}" width="${blockW}" height="${blockH}" rx="3" fill="${theme.squares[shadeIdx]}"/>`;
     }
 
     const topY = baseY - blocks * (blockH + blockGap) - 10;
-    const numDelay = (colIdx * 0.14 + blocks * 0.08).toFixed(2);
     towersSvg += `
-      <text class="anim-fade" x="${x + blockW / 2}" y="${topY}" text-anchor="middle" font-size="16" font-weight="700" class="text-main" style="animation:numFade ${CYCLE_SEC}s ${numDelay}s infinite ease-out both">${m.value}</text>
+      <text x="${x + blockW / 2}" y="${topY}" text-anchor="middle" font-size="16" font-weight="700" class="text-main">${m.value}</text>
       <text x="${x + blockW / 2}" y="${baseY + 24}" text-anchor="middle" font-size="13" font-weight="700" class="text-sec">${escapeXml(m.label)}</text>
     `;
   });
@@ -425,7 +340,6 @@ async function renderStatsCard(githubData, theme) {
     height,
     theme,
     fontCss,
-    extraCss,
     body,
     title: 'GitHub Stats',
   });
@@ -445,7 +359,6 @@ async function renderLanguagesCard(githubData, theme) {
     topLangs.push({ name: 'Other', percent: otherPct });
   }
 
-  // Allocate 100 squares proportionally using largest-remainder
   const totalPct = topLangs.reduce((s, l) => s + l.percent, 0) || 100;
   const allocations = topLangs.map((l) => {
     const exact = (l.percent / totalPct) * 100;
@@ -459,8 +372,8 @@ async function renderLanguagesCard(githubData, theme) {
   }
 
   const palette = theme.mode === 'light'
-    ? [theme.squares[3], theme.squares[4], theme.squares[2], theme.squares[1], theme.secondary]
-    : [theme.squares[4], theme.squares[3], theme.squares[2], '#F7C6BF', theme.secondary];
+    ? ['#111111', '#404040', '#737373', '#A3A3A3', '#D4D4D4']
+    : ['#FAFAFA', '#BFBFBF', '#858585', '#525252', '#333333'];
 
   const squares100 = [];
   allocations.forEach((a, idx) => {
@@ -470,9 +383,8 @@ async function renderLanguagesCard(githubData, theme) {
     }
   });
 
-  const textPool = `Languages${githubData.isSample ? 'Sample data' : ''}${allocations.map((a) => `${a.name}${a.count}%`).join('')}`;
+  const textPool = `LANGUAGES (1% / SQUARE)${githubData.isSample ? 'Sample data' : ''}${allocations.map((a) => `${a.name}${a.count}%`).join('')}`;
   const fontCss = await buildSubsetFontCss(textPool);
-  const extraCss = popKeyframes('langPop');
 
   const gridX = 40;
   const gridY = 82;
@@ -485,8 +397,7 @@ async function renderLanguagesCard(githubData, theme) {
     const c = i % 10;
     const x = gridX + c * cell;
     const y = gridY + r * cell;
-    const delay = (i * 0.018).toFixed(2);
-    gridSvg += `<rect class="anim-pop" x="${x}" y="${y}" width="${sq}" height="${sq}" rx="3.5" fill="${squares100[i] || theme.squares[0]}" style="transform-box:fill-box;transform-origin:center;animation:langPop ${CYCLE_SEC}s ${delay}s infinite ease-out both"/>`;
+    gridSvg += `<rect x="${x}" y="${y}" width="${sq}" height="${sq}" rx="3.5" fill="${squares100[i] || theme.squares[0]}"/>`;
   }
 
   let legendSvg = '';
@@ -514,7 +425,6 @@ async function renderLanguagesCard(githubData, theme) {
     height,
     theme,
     fontCss,
-    extraCss,
     body,
     title: 'Languages',
   });
@@ -551,7 +461,6 @@ function computeStreaks(weeks) {
     }
   }
 
-  // Current streak from the end (allow today to be 0 if yesterday had contributions)
   let current = { count: 0, start: '', end: '' };
   let idx = days.length - 1;
   if (idx >= 0 && (days[idx].contributionCount || 0) === 0) {
@@ -576,19 +485,9 @@ async function renderStreakCard(githubData, theme) {
 
   const longestDatesText = longest.count ? `${longest.start} -> ${longest.end}` : 'No streak yet';
   const currentDatesText = current.count ? `${current.start} -> ${current.end}` : 'No active streak';
-  const textPool = `Contribution StreakTotal ContributionsCurrent StreakLongest Streak${total}${current.count} days${longest.count} days${longestDatesText}${currentDatesText}${githubData.isSample ? 'Sample data' : ''}`;
+  const textPool = `CONTRIBUTION STREAKTOTAL CONTRIBUTIONSURRENT STREAKLONGEST STREAK${total}${current.count} days${longest.count} days${longestDatesText}${currentDatesText}${githubData.isSample ? 'Sample data' : ''}`;
   const fontCss = await buildSubsetFontCss(textPool);
 
-  const extraCss = `
-    ${popKeyframes('calPop')}
-    @keyframes streakGlow {
-      0%, 16% { fill: var(--base-fill); transform: scale(1); }
-      24%, 84% { fill: ${theme.accentBright}; transform: scale(1.12); }
-      94%, 100% { fill: var(--base-fill); transform: scale(1); }
-    }
-  `;
-
-  // Left: 52-week contribution graph
   const graphX = 44;
   const graphY = 82;
   const cell = 15;
@@ -599,13 +498,6 @@ async function renderStreakCard(githubData, theme) {
     ...weeks.flatMap((w) => (w.contributionDays || []).map((d) => d.contributionCount || 0))
   );
 
-  // Map longest streak dates to sequential order for one-day-at-a-time highlight
-  const longestOrder = new Map();
-  let orderIdx = 0;
-  for (const d of Array.from(longest.dates).sort()) {
-    longestOrder.set(d, orderIdx++);
-  }
-
   let calSvg = '';
   weeks.forEach((week, wIdx) => {
     (week.contributionDays || []).forEach((day, dIdx) => {
@@ -613,20 +505,11 @@ async function renderStreakCard(githubData, theme) {
       const y = graphY + dIdx * cell;
       const count = day.contributionCount || 0;
       const level = count === 0 ? 0 : Math.min(4, Math.ceil((count / maxCount) * 4));
-      const fill = theme.squares[level];
-      const delay = ((wIdx / 52) * 1.1 + dIdx * 0.03).toFixed(2);
-
-      if (longest.dates.has(day.date)) {
-        const sOrder = longestOrder.get(day.date) || 0;
-        const glowDelay = (1.3 + sOrder * 0.06).toFixed(2);
-        calSvg += `<rect x="${x}" y="${y}" width="${sq}" height="${sq}" rx="2.5" fill="${fill}" style="--base-fill:${fill};transform-box:fill-box;transform-origin:center;animation:streakGlow ${CYCLE_SEC}s ${glowDelay}s infinite ease-out both"/>`;
-      } else {
-        calSvg += `<rect class="anim-pop" x="${x}" y="${y}" width="${sq}" height="${sq}" rx="2.5" fill="${fill}" style="transform-box:fill-box;transform-origin:center;animation:calPop ${CYCLE_SEC}s ${delay}s infinite ease-out both"/>`;
-      }
+      const fill = longest.dates.has(day.date) ? theme.accent : theme.squares[level];
+      calSvg += `<rect x="${x}" y="${y}" width="${sq}" height="${sq}" rx="2.5" fill="${fill}"/>`;
     });
   });
 
-  // Right: Streak summary
   const statX = 856;
   const statsSvg = `
     <g transform="translate(${statX}, 84)">
@@ -655,7 +538,6 @@ async function renderStreakCard(githubData, theme) {
     height,
     theme,
     fontCss,
-    extraCss,
     body,
     title: 'Contribution Streak',
   });
@@ -666,13 +548,11 @@ async function renderProjectsHeadingCard(theme) {
   const height = 84;
   const title = 'FEATURED PROJECTS';
   const fontCss = await buildSubsetFontCss(title);
-  const extraCss = popKeyframes('headPop');
 
   let squaresSvg = '';
   for (let i = 0; i < 6; i++) {
     const x = 44 + i * 18;
-    const delay = (i * 0.08).toFixed(2);
-    squaresSvg += `<rect class="anim-pop" x="${x}" y="35" width="13" height="13" rx="2.5" fill="${theme.squares[Math.min(4, i % 5)]}" style="transform-box:fill-box;transform-origin:center;animation:headPop ${CYCLE_SEC}s ${delay}s infinite ease-out both"/>`;
+    squaresSvg += `<rect x="${x}" y="35" width="13" height="13" rx="2.5" fill="${theme.squares[Math.min(4, i % 5)]}"/>`;
   }
 
   const body = `
@@ -680,7 +560,7 @@ async function renderProjectsHeadingCard(theme) {
     <text x="166" y="48" font-size="18" font-weight="700" class="text-main">${title}</text>
   `;
 
-  return wrapSvg({ width, height, theme, fontCss, extraCss, body, title: 'Featured Projects' });
+  return wrapSvg({ width, height, theme, fontCss, body, title: 'Featured Projects' });
 }
 
 async function renderProjectCard(project, index, theme) {
@@ -689,9 +569,7 @@ async function renderProjectCard(project, index, theme) {
   const tags = (project.tags || []).slice(0, 3);
   const textPool = `${project.name}${project.description}${project.language}${tags.join('')}->`;
   const fontCss = await buildSubsetFontCss(textPool);
-  const extraCss = popKeyframes('projPop');
 
-  // Wrap description cleanly into max 2 lines
   const words = String(project.description || '').split(' ');
   let line1 = '';
   let line2 = '';
@@ -704,25 +582,22 @@ async function renderProjectCard(project, index, theme) {
   }
   if (line2.length > 54) line2 = line2.slice(0, 51) + '...';
 
-  // Decorative 4x2 mini-squares in top-right
   let decoSvg = '';
   for (let r = 0; r < 2; r++) {
     for (let c = 0; c < 4; c++) {
       const x = width - 104 + c * 16;
       const y = 28 + r * 16;
       const lvl = seededLevel(r + index, c, 4);
-      const delay = ((c + r) * 0.12).toFixed(2);
-      decoSvg += `<rect class="anim-pop" x="${x}" y="${y}" width="12" height="12" rx="2.5" fill="${theme.squares[lvl]}" style="transform-box:fill-box;transform-origin:center;animation:projPop ${CYCLE_SEC}s ${delay}s infinite ease-out both"/>`;
+      decoSvg += `<rect x="${x}" y="${y}" width="12" height="12" rx="2.5" fill="${theme.squares[lvl]}"/>`;
     }
   }
 
   let tagsSvg = '';
   let tagX = 36;
-  tags.forEach((tag, i) => {
+  tags.forEach((tag) => {
     const pillW = tag.length * 8 + 20;
-    const delay = (0.3 + i * 0.12).toFixed(2);
     tagsSvg += `
-      <g class="anim-pop" style="transform-box:fill-box;transform-origin:center;animation:projPop ${CYCLE_SEC}s ${delay}s infinite ease-out both">
+      <g>
         <rect x="${tagX}" y="162" width="${pillW}" height="26" rx="5" fill="${theme.squares[0]}" stroke="${theme.border}" stroke-width="1"/>
         <text x="${tagX + pillW / 2}" y="179" text-anchor="middle" font-size="12" class="text-sec">${escapeXml(tag)}</text>
       </g>
@@ -745,26 +620,25 @@ async function renderProjectCard(project, index, theme) {
     height,
     theme,
     fontCss,
-    extraCss,
     body,
     title: project.name,
   });
 }
 
-async function renderLinkCard(link, index, theme) {
+async function renderLinkCard(link, theme) {
   const width = 296;
   const height = 108;
-  const textPool = `${link.label}${link.handle}`;
+  const handle = String(link.handle || '');
+  const textPool = `${link.label}${handle}`;
   const fontCss = await buildSubsetFontCss(textPool);
-  const extraCss = popKeyframes('linkPop');
 
-  const delay = (index * 0.15).toFixed(2);
+  const handleSize = handle.length > 22 ? 10 : handle.length > 16 ? 11.5 : 13;
   const body = `
-    <g class="anim-pop" style="transform-box:fill-box;transform-origin:center;animation:linkPop ${CYCLE_SEC}s ${delay}s infinite ease-out both">
-      <rect x="20" y="26" width="56" height="56" rx="10" fill="${theme.squares[0]}" stroke="${theme.border}" stroke-width="1.2"/>
-      ${renderIconSvg(link.icon || link.label, { x: 34, y: 40, size: 28, color: theme.accent })}
-      <text x="92" y="48" font-size="17" font-weight="700" class="text-main">${escapeXml(link.label)}</text>
-      <text x="92" y="72" font-size="13" class="text-sec">${escapeXml(link.handle)}</text>
+    <g>
+      <rect x="18" y="26" width="56" height="56" rx="10" fill="${theme.squares[0]}" stroke="${theme.border}" stroke-width="1.2"/>
+      ${renderIconSvg(link.icon || link.label, { x: 32, y: 40, size: 28, color: theme.accent })}
+      <text x="88" y="48" font-size="17" font-weight="700" class="text-main">${escapeXml(link.label)}</text>
+      <text x="88" y="71" font-size="${handleSize}" class="text-sec">${escapeXml(handle)}</text>
     </g>
   `;
 
@@ -773,9 +647,8 @@ async function renderLinkCard(link, index, theme) {
     height,
     theme,
     fontCss,
-    extraCss,
     body,
-    title: `${link.label} (${link.handle})`,
+    title: `${link.label} (${handle})`,
   });
 }
 
@@ -786,30 +659,20 @@ async function renderFooterCard(theme) {
   const status = 'Everything up-to-date';
   const fontCss = await buildSubsetFontCss(`${cmd}${status}`);
 
-  const extraCss = `
-    ${popKeyframes('barPop')}
-    @keyframes statusShow {
-      0%, 16% { opacity: 0; }
-      24%, 86% { opacity: 1; }
-      95%, 100% { opacity: 0; }
-    }
-  `;
-
   const barCount = 28;
   const barX = 360;
   const barY = 44;
   let barSvg = '';
   for (let i = 0; i < barCount; i++) {
     const x = barX + i * 20;
-    const delay = (i * 0.06).toFixed(2);
     const shade = theme.squares[Math.min(4, 1 + Math.floor((i / barCount) * 4))];
-    barSvg += `<rect class="anim-pop" x="${x}" y="${barY}" width="14" height="14" rx="3" fill="${shade}" style="transform-box:fill-box;transform-origin:center;animation:barPop ${CYCLE_SEC}s ${delay}s infinite ease-out both"/>`;
+    barSvg += `<rect x="${x}" y="${barY}" width="14" height="14" rx="3" fill="${shade}"/>`;
   }
 
   const body = `
     <text x="44" y="57" font-size="16" font-weight="700" class="text-main">${cmd}</text>
     ${barSvg}
-    <text class="anim-fade" x="${width - 44}" y="57" text-anchor="end" font-size="16" font-weight="700" fill="${theme.accent}" style="animation:statusShow ${CYCLE_SEC}s 0.2s infinite ease-out both">${status}</text>
+    <text x="${width - 44}" y="57" text-anchor="end" font-size="16" font-weight="700" fill="${theme.accent}">${status}</text>
   `;
 
   return wrapSvg({
@@ -817,7 +680,6 @@ async function renderFooterCard(theme) {
     height,
     theme,
     fontCss,
-    extraCss,
     body,
     title: 'git push origin main — Everything up-to-date',
   });
@@ -833,14 +695,15 @@ function pictureTag(name, alt, widthAttr) {
 
 function buildReadme(config) {
   const projects = (config.projects || []).slice(0, 4);
-  const links = (config.links || []).slice(0, 4);
+  const links = config.links || [];
+  const linkWidth = links.length >= 5 ? '19%' : '23%';
 
   const projectLinks = projects.map(
     (p, i) => `<a href="${escapeXml(p.url)}">${pictureTag(`project-${i}`, `${p.name} — ${p.description}`, '49%')}</a>`
   );
 
   const linkButtons = links.map(
-    (l, i) => `<a href="${escapeXml(l.url)}">${pictureTag(`link-${i}`, `${l.label}: ${l.handle}`, '23%')}</a>`
+    (l, i) => `<a href="${escapeXml(l.url)}">${pictureTag(`link-${i}`, `${l.label}: ${l.handle}`, linkWidth)}</a>`
   );
 
   return `<div align="center">
@@ -889,6 +752,14 @@ async function main() {
   const portraitGrid = await extractPortraitGrid(config.photo || 'profile/photo.png');
   await fs.mkdir(cardsDir, { recursive: true });
 
+  // Clean old link-*.svg files in case link count changed
+  const existing = await fs.readdir(cardsDir);
+  for (const f of existing) {
+    if (f.startsWith('link-') && f.endsWith('.svg')) {
+      await fs.unlink(path.join(cardsDir, f));
+    }
+  }
+
   const writePair = async (baseName, renderFn) => {
     for (const mode of ['light', 'dark']) {
       const svg = await renderFn(THEMES[mode]);
@@ -909,9 +780,9 @@ async function main() {
     await writePair(`project-${i}`, (t) => renderProjectCard(projects[i], i, t));
   }
 
-  const links = (config.links || []).slice(0, 4);
+  const links = config.links || [];
   for (let i = 0; i < links.length; i++) {
-    await writePair(`link-${i}`, (t) => renderLinkCard(links[i], i, t));
+    await writePair(`link-${i}`, (t) => renderLinkCard(links[i], t));
   }
 
   await writePair('footer', (t) => renderFooterCard(t));

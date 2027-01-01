@@ -1,47 +1,47 @@
 export const THEMES = {
   light: {
     mode: 'light',
-    card: '#FBF3EC',
-    border: '#EAD3CC',
-    text: '#1E0B0C',
-    secondary: '#7A5E5A',
-    squares: ['#F1E2DD', '#F7C6BF', '#F08A80', '#E1141A', '#9A0B10'],
+    card: '#FAFAFA',
+    border: '#E0E0E0',
+    text: '#111111',
+    secondary: '#666666',
+    squares: ['#EFEFEF', '#D4D4D4', '#A3A3A3', '#525252', '#171717'],
     // 7 shades from lightest to darkest for portrait on light card
     portraitShades: [
-      '#F8DDD8',
-      '#F5B8AF',
-      '#EE857A',
-      '#E1141A',
-      '#B80F14',
-      '#84080C',
-      '#470508',
+      '#EFEFEF',
+      '#D4D4D4',
+      '#B0B0B0',
+      '#858585',
+      '#5C5C5C',
+      '#333333',
+      '#111111',
     ],
-    accent: '#E1141A',
-    accentBright: '#FF4D52',
-    badgeBg: '#F1E2DD',
-    badgeText: '#7A5E5A',
+    accent: '#171717',
+    accentBright: '#404040',
+    badgeBg: '#EFEFEF',
+    badgeText: '#666666',
   },
   dark: {
     mode: 'dark',
-    card: '#140A0B',
-    border: '#2E1A1C',
-    text: '#FBF3EC',
-    secondary: '#A98F8B',
-    squares: ['#24100F', '#5A0D12', '#9A1218', '#E1141A', '#FF5A5E'],
+    card: '#0D0D0D',
+    border: '#262626',
+    text: '#FAFAFA',
+    secondary: '#A3A3A3',
+    squares: ['#1A1A1A', '#333333', '#595959', '#999999', '#F5F5F5'],
     // Flipped 7 shades for dark card so highlights read brightly as a face
     portraitShades: [
-      '#3B090D',
-      '#640E14',
-      '#9A1218',
-      '#C8141B',
-      '#E8393F',
-      '#F48380',
-      '#FBF3EC',
+      '#262626',
+      '#424242',
+      '#666666',
+      '#8C8C8C',
+      '#B5B5B5',
+      '#DBDBDB',
+      '#FAFAFA',
     ],
-    accent: '#FF5A5E',
-    accentBright: '#FF9A9C',
-    badgeBg: '#24100F',
-    badgeText: '#A98F8B',
+    accent: '#F5F5F5',
+    accentBright: '#FFFFFF',
+    badgeBg: '#1A1A1A',
+    badgeText: '#A3A3A3',
   },
 };
 
@@ -54,7 +54,7 @@ export function escapeXml(str) {
     .replaceAll("'", '&apos;');
 }
 
-export function wrapSvg({ width, height, theme, fontCss, extraCss, body, title }) {
+export function wrapSvg({ width, height, theme, fontCss, extraCss = '', body, title }) {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeXml(title)}">
   <title>${escapeXml(title)}</title>
@@ -77,17 +77,6 @@ export function wrapSvg({ width, height, theme, fontCss, extraCss, body, title }
       font-family: 'JetBrains Mono', monospace;
     }
     ${extraCss}
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation: none !important;
-        transition: none !important;
-      }
-      .anim-pop, .anim-drop, .anim-flip, .anim-line, .anim-fade, .anim-sweep {
-        opacity: 1 !important;
-        transform: none !important;
-        stroke-dashoffset: 0 !important;
-      }
-    }
   </style>
   <rect class="card-bg" x="1" y="1" width="${width - 2}" height="${height - 2}" rx="12" ry="12"/>
   ${body}

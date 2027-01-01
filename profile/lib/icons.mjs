@@ -24,6 +24,8 @@ const NAME_TO_KEY = {
   'figma': 'siFigma',
   'linux': 'siLinux',
   'instagram': 'siInstagram',
+  'tiktok': 'siTiktok',
+  'facebook': 'siFacebook',
   'vue': 'siVuedotjs',
   'vue.js': 'siVuedotjs',
   'svelte': 'siSvelte',

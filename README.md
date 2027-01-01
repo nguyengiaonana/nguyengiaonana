@@ -3,7 +3,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="profile/cards/header-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="profile/cards/header-light.svg" />
-  <img alt="GIA BAO — Full stack developer who builds cinematic web experiences" src="profile/cards/header-light.svg" width="100%" />
+  <img alt="0nana — Full stack developer who builds cinematic web experiences" src="profile/cards/header-light.svg" width="100%" />
 </picture>
 
 <picture>
@@ -63,25 +63,30 @@
   <img alt="1 — Python experiments, automation scripts, and algorithmic utilities." src="profile/cards/project-3-light.svg" width="49%" />
 </picture></a>
 
-<a href="https://instagram.com/nguyengiaonana"><picture>
+<a href="https://www.tiktok.com/@acccuaphucmap"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="profile/cards/link-0-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="profile/cards/link-0-light.svg" />
-  <img alt="Instagram: @nguyengiaonana" src="profile/cards/link-0-light.svg" width="23%" />
+  <img alt="TikTok: @acccuaphucmap" src="profile/cards/link-0-light.svg" width="19%" />
 </picture></a>
-<a href="https://github.com/nguyengiaonana"><picture>
+<a href="https://instagram.com/ftrjt.in"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="profile/cards/link-1-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="profile/cards/link-1-light.svg" />
-  <img alt="GitHub: @nguyengiaonana" src="profile/cards/link-1-light.svg" width="23%" />
+  <img alt="Instagram: @ftrjt.in" src="profile/cards/link-1-light.svg" width="19%" />
 </picture></a>
-<a href="https://linkedin.com/in/nguyengiaonana"><picture>
+<a href="https://facebook.com/nguyengiabao.one"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="profile/cards/link-2-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="profile/cards/link-2-light.svg" />
-  <img alt="LinkedIn: in/nguyengiaonana" src="profile/cards/link-2-light.svg" width="23%" />
+  <img alt="Facebook: nguyengiabao.one" src="profile/cards/link-2-light.svg" width="19%" />
 </picture></a>
-<a href="mailto:hello@nggbao.onana"><picture>
+<a href="https://github.com/nguyengiaonana"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="profile/cards/link-3-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="profile/cards/link-3-light.svg" />
-  <img alt="Email: hello@nggbao.onana" src="profile/cards/link-3-light.svg" width="23%" />
+  <img alt="GitHub: @nguyengiaonana" src="profile/cards/link-3-light.svg" width="19%" />
+</picture></a>
+<a href="mailto:nguyengiabaovn0601@gmail.com"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/link-4-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="profile/cards/link-4-light.svg" />
+  <img alt="Email: nguyengiabaovn0601@gmail.com" src="profile/cards/link-4-light.svg" width="19%" />
 </picture></a>
 
 <picture>

@@ -14,7 +14,8 @@ function buildPreviewHtml(config, mode = 'light') {
   const border = isDark ? '#30363d' : '#d0d7de';
   const text = isDark ? '#e6edf3' : '#1f2328';
   const projects = (config.projects || []).slice(0, 4);
-  const links = (config.links || []).slice(0, 4);
+  const links = config.links || [];
+  const linkWidth = links.length >= 5 ? '19%' : '23%';
 
   const img = (name, width, alt) =>
     `<img src="/profile/cards/${name}-${mode}.svg" alt="${alt}" style="width:${width};height:auto;display:inline-block;vertical-align:top;" />`;
@@ -62,7 +63,7 @@ function buildPreviewHtml(config, mode = 'light') {
       <a href="${projects[3]?.url || '#'}" style="width:49%">${img('project-3', '100%', projects[3]?.name || '')}</a>
     </div>
     <div class="row">
-      ${links.map((l, i) => `<a href="${l.url}" style="width:23%">${img(`link-${i}`, '100%', l.label)}</a>`).join('')}
+      ${links.map((l, i) => `<a href="${l.url}" style="width:${linkWidth}">${img(`link-${i}`, '100%', l.label)}</a>`).join('')}
     </div>
     <div class="full">${img('footer', '100%', 'Footer')}</div>
   </div>

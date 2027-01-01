@@ -1,8 +1,8 @@
 {
   "username": "nguyengiaonana",
-  "shortName": "GIA BAO",
+  "shortName": "0nana",
   "role": "Full stack developer who builds cinematic web experiences",
-  "location": "Ho Chi Minh City, Vietnam",
+  "location": "Đà Nẵng City, Vietnam",
   "photo": "profile/photo.png",
   "about": [
     {
@@ -72,10 +72,22 @@
   ],
   "links": [
     {
+      "label": "TikTok",
+      "handle": "@acccuaphucmap",
+      "url": "https://www.tiktok.com/@acccuaphucmap",
+      "icon": "tiktok"
+    },
+    {
       "label": "Instagram",
-      "handle": "@nguyengiaonana",
-      "url": "https://instagram.com/nguyengiaonana",
+      "handle": "@ftrjt.in",
+      "url": "https://instagram.com/ftrjt.in",
       "icon": "instagram"
+    },
+    {
+      "label": "Facebook",
+      "handle": "nguyengiabao.one",
+      "url": "https://facebook.com/nguyengiabao.one",
+      "icon": "facebook"
     },
     {
       "label": "GitHub",
@@ -84,15 +96,9 @@
       "icon": "github"
     },
     {
-      "label": "LinkedIn",
-      "handle": "in/nguyengiaonana",
-      "url": "https://linkedin.com/in/nguyengiaonana",
-      "icon": "linkedin"
-    },
-    {
       "label": "Email",
-      "handle": "hello@nggbao.onana",
-      "url": "mailto:hello@nggbao.onana",
+      "handle": "nguyengiabaovn0601@gmail.com",
+      "url": "mailto:nguyengiabaovn0601@gmail.com",
       "icon": "email"
     }
   ]
